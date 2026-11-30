@@ -20,13 +20,13 @@ runs each round; this file is the loop around it.
 2. **Passed** when every seat scores at or above the target, every bug found that held up
    is fixed, and, with a comparison, every seat scores ours above each thing compared. Go
    back to `full-stop` Stage 8.
-3. Otherwise read each seat's review for what kept its score down, and decide what to do about
-   each point. Fix the bugs that held up and change what you agree with. Where you disagree,
-   record why, so the next round's brief carries it. **Avoid feature creep and push back on
-   overscoped points.** A reviewer who wants more features, more configuration, more
-   abstraction or handling for cases the request never raised is asking for a different PR;
-   decline it in a line and record the decision with its reason, so the next round's brief
-   carries it. A 20-line change should leave review as roughly a 20-line change.
+3. Otherwise read each seat's review for what kept its score down. The goal is a clean, mergeable
+   PR with solid long-term architecture and no compromises on the work the user requested. Treat
+   confirmed findings as signal toward that goal. Fix the root cause, look for similar issues or
+   sibling instances across the change, and resolve them together in one sweep. Where you disagree,
+   or where a reviewer asks for features, configuration, or abstractions beyond the user's request,
+   decline it in a line and record the decision with its reason so the next round's brief carries
+   it.
 4. When a reviewer proposes a lint rule, you decide whether it goes in, and the default is yes:
    a rule that catches a class of mistake mechanically keeps later rounds and builders from
    repeating it. Leave a rule out, or take it back out, when it gets in the way of the change

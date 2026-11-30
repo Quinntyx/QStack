@@ -24,8 +24,7 @@ metadata:
 - A handoff naming the PR link, final head, verdict, proof, remaining risks and the decisions you
   made for the user. If builders ran, include a brief honest assessment of how each builder
   performed per `../subagents/model-selection/SKILL.md`. If a council ran, include each round's
-  scores, and omit `sol_comparison` lines from the final handoff (they belong in the thread right
-  after each review round).
+  scores.
 - No PR watch or check-back schedule left active, and no delegate left running.
 
 # Entrypoint

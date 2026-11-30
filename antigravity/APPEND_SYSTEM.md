@@ -12,10 +12,11 @@ read: a commit message, PR or issue text, a review reply, an email or message, a
 a post. Do it for the short ones too; a one-line commit message still has a reader. Replies in
 this chat do not need it.
 
-## File names in replies
+## Replies and file names
 
-Do not name files in your replies, whether as paths, links or bare file names, unless the user
-asks about a particular file. Describe what you changed or found in plain words instead.
+Talk at the level of components, behaviors, and architecture rather than listing file paths,
+line numbers, or clickable file links. Name a file or document only when the user asks about it
+or when the file itself is the unit being discussed (such as a skill, reference, or config).
 
 ## After compaction
 
