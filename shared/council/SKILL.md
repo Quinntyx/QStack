@@ -25,8 +25,6 @@ metadata:
 - Each seat's answer in its own words, with the claims you checked marked as holding up or not.
 - When a score was asked for, each seat's score, and with a comparison its score for every thing
   compared.
-- When the Sol seat sat, the `sol_comparison` line emitted in intermediate thread output once the
-  round closes and every seat's claims are checked, omitted from the final reply to the user.
 
 One call is one round. The caller decides whether to run another.
 
@@ -100,26 +98,17 @@ member's choice.
 1. Launch every member in parallel, each a fresh delegate. Do not edit the checkout while a
    member is reading it.
 2. The round closes when all members have answered.
-3. A merged seat is one voice: its models' answers go back together under the seat, and its
-   score is the lower of theirs.
 
 ## Stage 4: Read the answers
 
 Read each answer whole, and check what it claims about the code or other facts you can verify.
 Return each seat's answer to the caller in its own words: whole when it is short, quoted where
 shortening would lose why a point mattered to that member, with the claims you checked marked
-as holding up or not. Then say where the seats agree and where they differ.
+as holding up or not. Then say where the seats agree and where they differ. Treat the seats'
+answers as strong signal toward the question, with the final judgment left to the caller.
 
 When a score was asked for, give each seat's score. If a seat's answer does not account
 for how far below 10 it scored, report the gap as unexplained. Never invent a score.
-
-When the Sol seat sat, once the round closes and every seat's claims are checked, write the
-`sol_comparison` line once in your intermediate thread output for this round on its own line so
-thread-history search finds it, then leave it out of your final reply to the user:
-
-```
-sol_comparison: 6.2-sol@<effort> <score> vs 6.1-sol@xhigh <score>. Better: <which, or tie>. Only 6.2 found: <...>. Only 6.1 found: <...>. Both missed: <confirmed findings from other seats>. Wrong: <false findings, by model>.
-```
 
 # Panels
 
@@ -127,10 +116,7 @@ Edit these in plain words. Each line is one seat.
 
 ## Review panel
 
-- **Sol**, a merged seat: GPT 6.2 Sol and GPT 6.1 Sol. Both review the same brief and count as
-  one voice. 6.1 runs at xhigh. 6.2 is on trial as its replacement, so each task picks one
-  effort for it with `shuf -n1 -e low medium high xhigh`, keeps it for every round of that task,
-  and records it in `sol_comparison`. Never max.
+- **GPT 6.2 Sol** at xhigh.
 - **Claude Opus 5.5** at high.
 
 Claude Fable 5.2 and GPT 6.2 Astra do not sit on reviews. They cost too much for that work.
