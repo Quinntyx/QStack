@@ -20,10 +20,14 @@ or when the file itself is the unit being discussed (such as a skill, reference,
 
 ## After compaction
 
-A compaction summary does not carry the instructions of the skills you were following. After
-your context is compacted or summarized, before you take another step, read again the `SKILL.md`
-of every skill the summary shows in use, and every reference file of those skills that the
-remaining work relies on. Do not continue from the summary's next steps alone.
+A compaction summary does not carry the instructions of the skills you were following, and
+repeated compactions can drop earlier user instructions or overrides from this thread. After your
+context is compacted or summarized, before you take another step, read again the `SKILL.md` of
+every skill the summary shows in use and every reference file the remaining work relies on. In T3
+Code, also read this thread's conversation history (`t3_thread_read` with `view: 'messages'`),
+especially before launching subagents, councils, benchmarks, or training runs, to recover any
+dropped user requests, restrictions, or overrides. Do not continue from the summary's next steps
+alone.
 
 ## Reading files and search output
 
