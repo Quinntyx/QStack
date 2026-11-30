@@ -83,8 +83,11 @@ anchors, never the target.
    recording or a few frames.
 2. For each item, find each compared product's own version of that feature in the same state,
    and save it beside ours. Run the product when you can; otherwise look in its docs, release
-   notes, videos and published screenshots. When a product has no counterpart for an item,
-   write that beside the item.
+   notes, videos and published screenshots. A visual or UI comparison needs real visuals of the
+   compared product (the running app, screenshots, or video frames), not text descriptions alone;
+   when none can be obtained (for example behind a login wall or blocked page), stop and ask the
+   user for captures or to drop that product from the comparison. When a product has no
+   counterpart for an item, write that beside the item.
 3. Give the reviewers the pairs, and ask for a score for each product and what they liked
    better about each.
 
@@ -97,7 +100,9 @@ member's choice.
 
 1. Launch every member in parallel, each a fresh delegate. Do not edit the checkout while a
    member is reading it.
-2. The round closes when all members have answered.
+2. The round closes when every member has finished. If runtime errors (such as quota, auth, or
+   unavailable-model failures) leave fewer than two seats with answers, stop and report the
+   failed seats and their errors to the caller instead of continuing on a single seat.
 
 ## Stage 4: Read the answers
 

@@ -63,6 +63,10 @@ Edit these in plain words.
 
 # When a model is not listed
 
-Say which model is missing and stop there, except for the declared fallbacks between DeepSeek V4.1
-Flash and Hy4 Flash Free above. Do not pick another substitute, change provider or lower the effort
-unasked. The user decides what runs instead.
+**GPT 6.2 Sol** on Pi (`cliproxyapi`) can disappear or time out briefly during proxy restarts.
+Wait about a minute and re-check `orchestrator_capabilities` once or twice before treating it as
+unavailable.
+
+For any other missing model, say which model is missing and stop there, except for the declared
+fallbacks between DeepSeek V4.1 Flash and Hy4 Flash Free above. Do not pick another substitute,
+change provider or lower the effort unasked. The user decides what runs instead.

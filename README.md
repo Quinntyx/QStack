@@ -52,7 +52,7 @@ Everything in `shared/` works in all three harnesses.
 | `project-plan` | Plan work in a `PLAN.md` that shrinks as its parts merge and is deleted when empty. I use it mostly for greenfield projects. |
 | `agent-repo-guidance` | Write or repair a repository's AGENTS.md or CLAUDE.md. |
 | `create-skill` | Write, revise and validate a skill. |
-| `web-search` | Search the web, read pages and screenshot them. Uses the harness's own web tools, then curl, then Context.dev for pages those cannot load. |
+| `web-search` | Search the web, read pages and screenshot them. Uses the harness's own web tools, then curl, then Context.dev, or the integrated browser when authorized. |
 | `deslop` | Write text that leaves the conversation, from a README to a two-line email, without it sounding machine-made. |
 | `estimate-time` | Estimate how long agent work will take, from measured per-model times. |
 | `stack-philosophy` | Not a procedure. The philosophy behind QStack, in the same voice as this README: how I work across parallel threads at the architecture level, codebase coherence and decoherence vs. YAGNI, model delegation, when to stop, and how to resolve doubt. Agents read it whenever they are unsure what to do. |
@@ -176,9 +176,10 @@ each harness folder has an `APPEND_SYSTEM.md` with both reminders, and `install`
   `--home`. Antigravity reads `~/.gemini/GEMINI.md` even when `GEMINI_HOME` points elsewhere,
   so T3's managed sessions get it too. Antigravity's block also tells the agent to talk at the
   component and architecture level instead of listing file paths unless asked or the file itself
-  is the unit being discussed, to re-read its active skills and their references after its
-  context is compacted (because Antigravity's compaction summary does not keep them), and to
-  narrow searches and pass line ranges on large code files so context stays below 200k tokens.
+  is the unit being discussed, to re-read its active skills, their references, and (in T3 Code)
+  this thread's uncompacted messages after its context is compacted (because Antigravity's
+  compaction summary drops them), and to narrow searches and pass line ranges on large code files
+  so context stays below 200k tokens.
 
 Pass `--no-system` to skip it. `--dir` skips it too, since a bare skills directory has no place
 for one. `--only` also skips the prompt. If a dotfile manager owns the target prompt file, the
