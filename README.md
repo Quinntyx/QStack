@@ -29,7 +29,7 @@ The other models each have one job:
 | Job | Model |
 | --- | --- |
 | Builder: implements cleanly separable chunks from an explicit brief | DeepSeek V4.1 Flash (OpenCode Go on Pi) and Hy4 Flash Free (OpenCode provider, free, tighter leash, mixed in to compare), max effort |
-| Review panel | GPT 6.1 / 6.2 Sol, Claude Opus 5.5 |
+| Review panel | GPT 6.2 Sol, Claude Opus 5.5 |
 | Design panel | Claude Fable 5.2, GPT 6.2 Astra |
 
 Fable and Astra sit only on design questions; they cost too much to run on every review. The
@@ -174,8 +174,9 @@ each harness folder has an `APPEND_SYSTEM.md` with both reminders, and `install`
   block in place.
 - **Antigravity:** as the same marked block in `~/.gemini/GEMINI.md`, or `GEMINI.md` under
   `--home`. Antigravity reads `~/.gemini/GEMINI.md` even when `GEMINI_HOME` points elsewhere,
-  so T3's managed sessions get it too. Antigravity's block also tells the agent not to name
-  files in replies unless asked, to re-read its active skills and their references after its
+  so T3's managed sessions get it too. Antigravity's block also tells the agent to talk at the
+  component and architecture level instead of listing file paths unless asked or the file itself
+  is the unit being discussed, to re-read its active skills and their references after its
   context is compacted (because Antigravity's compaction summary does not keep them), and to
   narrow searches and pass line ranges on large code files so context stays below 200k tokens.
 

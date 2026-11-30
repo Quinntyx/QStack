@@ -36,9 +36,7 @@ metadata:
   any workflow deviations you made for the user, and any architectural friction or decoherence you
   ran into in the codebase with your recommendation if it warrants follow-up. If builders ran,
   include a brief honest assessment of how each builder performed per
-  `../subagents/model-selection/SKILL.md`. If a council ran, include each round's scores, and omit
-  `sol_comparison` lines from the final handoff (they belong in the thread right after each review
-  round).
+  `../subagents/model-selection/SKILL.md`. If a council ran, include each round's scores.
 - No PR watch or check-back schedule left active, and no delegate left running.
 
 # Entrypoint
