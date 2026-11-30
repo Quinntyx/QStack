@@ -6,9 +6,11 @@ runs each round; this file is the loop around it.
 ## Before the first round
 
 1. Write the rubric: what a good version of this change looks like in this repository, from what
-   you have learned about its conventions, its users and the request, and whether a lint rule
-   could catch any of its mistakes mechanically. Describe the quality criteria and what counts as
-   a defect; leave the 1–10 score anchors to `council`. Keep the same rubric for every round.
+   you have learned about its conventions, its users and the request, how cleanly it preserves
+   codebase coherence (fitting one model rather than introducing competing patterns, partial
+   migrations, or local workarounds), and whether a lint rule could catch any of its mistakes
+   mechanically. Describe the quality criteria and what counts as a defect; leave the 1–10 score
+   anchors to `council`. Keep the same rubric for every round.
 2. Take the settings from the request: the target score (9 if none was given), the round cap (5,
    or the count given, or none for "unlimited"), and the comparisons.
 
@@ -20,13 +22,14 @@ runs each round; this file is the loop around it.
 2. **Passed** when every seat scores at or above the target, every bug found that held up
    is fixed, and, with a comparison, every seat scores ours above each thing compared. Go
    back to `full-stop` Stage 8.
-3. Otherwise read each seat's review for what kept its score down. The goal is a clean, mergeable
-   PR with solid long-term architecture and no compromises on the work the user requested. Treat
-   confirmed findings as signal toward that goal. Fix the root cause, look for similar issues or
-   sibling instances across the change, and resolve them together in one sweep. Where you disagree,
-   or where a reviewer asks for features, configuration, or abstractions beyond the user's request,
-   decline it in a line and record the decision with its reason so the next round's brief carries
-   it.
+3. Otherwise read each seat's review for what kept its score down. The goal is a clean, coherent,
+   mergeable PR with solid long-term architecture and no compromises on the work the user
+   requested. Treat confirmed findings as signal toward that goal. Fix the root cause, look for
+   similar issues or sibling instances across the change, unify competing patterns or partial
+   transitions the change introduced, and resolve them together in one sweep. Where you disagree,
+   or where a reviewer asks for features, configuration, or speculative abstractions beyond the
+   user's request, decline it in a line and record the decision with its reason so the next round's
+   brief carries it.
 4. When a reviewer proposes a lint rule, you decide whether it goes in, and the default is yes:
    a rule that catches a class of mistake mechanically keeps later rounds and builders from
    repeating it. Leave a rule out, or take it back out, when it gets in the way of the change
