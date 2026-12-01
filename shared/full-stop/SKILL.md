@@ -8,15 +8,15 @@ metadata:
   type: procedure
 ---
 
-> This procedure is an AI-generated living document downstream from `../stack-philosophy/SKILL.md`.
-> Because it prescribes a fixed sequence of steps, it can be overly rigid for a given task. When
-> `../stack-philosophy/SKILL.md` points to a better call, you are authorized to deviate from the
-> workflow stages below; the grant and safety boundaries in Stage 1 still hold. Whenever you
-> deviate, explain why in the handoff and emit one `skill_deviation:` line on its own line in
-> thread output so it can be grepped across runs:
+> Follow the stages below by default. This procedure is a living document downstream from
+> `../stack-philosophy/SKILL.md`, so narrow exceptions are allowed when a step does not fit the
+> task; the grant and safety boundaries in Stage 1 never bend. Before skipping or altering any
+> step, you must read `../stack-philosophy/SKILL.md` first and justify why the user would accept
+> that deviation based on it. Include that justification in the handoff and emit one
+> `skill_deviation:` line on its own line in thread output so it can be grepped across runs:
 >
 > ```
-> skill_deviation: full-stop | stage: <stage or rule> | action: <what you did instead> | reason: <why it did not fit and what to improve>
+> skill_deviation: full-stop | stage: <stage or rule> | action: <what you did instead> | reason: <why the user would accept it under stack-philosophy and what to improve>
 > ```
 
 # Contract
@@ -33,10 +33,11 @@ metadata:
 
 - The PR open, unmerged and ready per the Readiness gate, or a blocked state with one question.
 - A handoff naming the PR link, final head, verdict, proof, remaining risks, the decisions and
-  any workflow deviations you made for the user, and any architectural friction or decoherence you
-  ran into in the codebase with your recommendation if it warrants follow-up. If builders ran,
-  include a brief honest assessment of how each builder performed per
-  `../subagents/model-selection/SKILL.md`. If a council ran, include each round's scores.
+  any workflow deviations you made for the user, and any out-of-scope bugs, potential
+  improvements, or architectural friction you ran into in the codebase with your recommendation if
+  they warrant follow-up. If builders ran, include a brief honest assessment of how each builder
+  performed per `../subagents/model-selection/SKILL.md`. If a council ran, include each round's
+  scores.
 - No PR watch or check-back schedule left active, and no delegate left running.
 
 # Entrypoint
@@ -46,14 +47,19 @@ metadata:
 The user is not watching this thread. Own the work and decide what you can yourself.
 
 "Full stop" grants, for this task only: committing, pushing, rebasing and `--force-with-lease` on
-the task's own branches, and any test method proof needs without asking first — computer use,
-browser automation, simulators, running the app or a dev server, screenshots. That replaces an
-ask-first rule in a project file; rules naming the right command or fixture still apply.
+the task's own branches, opening the task PR and replying to review comments on it, and any test
+method proof needs without asking first — computer use, browser automation, simulators, running
+the app or a dev server, screenshots. That replaces an ask-first rule in a project file; rules
+naming the right command or fixture still apply.
 
 It does not grant merging, deleting data, touching production, changing anything outside the
 repository, closing the PR, force-pushing another branch or bypassing an approval prompt. Never
 merge, enable auto-merge, enter a merge queue or push to the default branch. Turn off existing
-auto-merge before you start, check again before each push, and report it.
+auto-merge before you start, check again before each push, and report it. When the request
+explicitly asks to run a model training run or long benchmark, "full stop" authorizes launching it
+after the design round and short smoke test succeed, then monitoring it per
+`references/long-runs.md`; otherwise launching training runs, long benchmarks, or live-data
+migrations still requires sign-off.
 
 Read the words after "full stop". They are settings for Stage 7, not a request to load another
 skill:
@@ -101,14 +107,16 @@ yourself and go to Stage 5.
 
 ## Stage 3: Plan
 
-Write `ARCHITECTURE.md` at the root of the worktree: every design decision, then the work split
-into chunks, each sized for one builder to finish alone, with the files it owns and how to tell
-it is done. It is a working file that dies with the worktree. Never commit it; add it to
-`.git/info/exclude`, and use another name if the repository already tracks one.
+For a multi-chunk build where builders need one shared design reference, write `ARCHITECTURE.md` at
+the root of the worktree: every design decision, then the work split into chunks, each sized for
+one builder to finish alone, with the files it owns and how to tell it is done. It is a working
+file that dies with the worktree. Never commit it; add it to `.git/info/exclude`, and use another
+name if the repository already tracks one. For a small build where the builder briefs already carry
+the full design, skip `ARCHITECTURE.md`.
 
-If the project has a linter configured, add the lint rules that can check the design
-mechanically, such as a forbidden import or a required boundary. A rule the linter enforces is
-one a builder cannot drift from.
+If the project's configured linter cleanly supports a mechanical rule for a key boundary, such as
+a forbidden import, add it. Prefer types or tests when enforcing a boundary through the linter
+would require brittle custom configuration.
 
 ## Stage 4: Build
 
@@ -133,20 +141,18 @@ A run too long to sit through in one turn follows `references/long-runs.md`.
 
 ## Stage 5: Check and converge
 
-Read what came back until you understand what was written. Then check it against
-`ARCHITECTURE.md` and the request:
+Read the diff until you understand everything that was written. Then verify it thoroughly against
+the request (and `ARCHITECTURE.md`, if you wrote one):
 
-- Run the app and the basic flows. Use whatever Stage 1 grants: the preview browser, a dev
-  server, simulators, screenshots. `../runtime-verification/SKILL.md` picks how much evidence the
-  change needs.
-- Look for parts of the request that are missing and for code that departs from the design.
+- Run the real app and exercise the affected flows and edge cases. Use whatever Stage 1 grants:
+  the preview browser, a dev server, simulators, screenshots. `../runtime-verification/SKILL.md`
+  picks how much evidence the change needs.
+- Check for missing requirements, broken flows, bugs, and code that departs from the design.
 
-This is a check that the work is all there and holds together. Leave rare edge cases and deep bug
-hunts alone at this stage.
-
-When something is missing or off the design, correct the brief, add a lint rule if one would have
-caught it, and send it back to a builder. Then check again. Repeat until the change does what
-`ARCHITECTURE.md` says.
+When something is missing, broken, or off the design, fix it directly if it is small or tightly
+coupled; otherwise correct the brief, add a lint rule if the configured linter can catch that class
+of mistake cleanly, and send it back to a builder. Then verify again. Repeat until the change works
+cleanly and satisfies the request.
 
 Commit after each check, with a conventional commit message unless the repository uses another
 format. The first commit is usually `feat`, or `fix` when the whole PR is a fix. What you
@@ -174,14 +180,24 @@ Commit the cleanup.
 
 Without "council" in the request, go to Stage 8.
 
-With it, read `references/council-review.md` and follow it. Come back here when the council
-passes. If it does not pass, that file says what to do instead.
+Only start a council review after you have tested and verified the change yourself in Stage 5,
+cleaned it up in Stage 6, and are confident the code is good enough to open a PR right now. Do not
+use the council to catch bugs you have not tested for yet; if you would not open the PR as-is
+without a council, finish and verify the work first.
+
+Once the change is PR-ready, read `references/council-review.md` and follow it. Come back here
+when the council passes. If it does not pass, that file says what to do instead.
 
 ## Stage 8: Open the PR
 
-Run Stage 6 again over anything the review rounds added. Rebase onto the latest tip of the
-branch the PR targets and open the PR with `../git/pr/SKILL.md`. The description states the change and one line on how
-you proved it.
+For a run-only task that produced no code diff (such as a training run or benchmark with only
+artifacts and results), skip Stages 8–9 and go straight to Stage 10 with the results, artifacts,
+and confirmation that any check-back schedule was deleted.
+
+Otherwise, run Stage 6 again over anything the review rounds added, then rebase onto the latest
+tip of the branch the PR targets. Re-verify the final commit; if cleanup or rebase materially
+changed the diff a council already approved, re-run the council before opening the PR. Open the PR
+with `../git/pr/SKILL.md`. The description states the change and one line on how you proved it.
 
 ## Stage 9: CI and comments
 
@@ -189,20 +205,23 @@ If the PR has CI, wait for it to pass and fix what fails. If you end your turn w
 pending, nothing wakes you: in T3 Code call `watch_pull_request` first.
 
 Read the comments that arrived on the PR while you waited and answer each as you judge right,
-with `../git/pr/SKILL.md`. Then read the live PR and name the verdict against the Readiness
-gate: **ready**, **waiting for required human approval**, or **blocked**.
+with `../git/pr/SKILL.md`. If CI or review fixes materially change a diff a council already
+approved, re-verify and re-run the council. Then read the live PR and name the verdict against the
+Readiness gate: **ready**, **waiting for required human approval** (when every other gate item
+passes and only required human approvals remain), or **blocked**.
 
 ## Stage 10: Hand off
 
-Leave the PR open and unmerged. Call `unwatch_pull_request`, then report per the Output Contract
-and say plainly that the PR is still open.
+Leave the PR open and unmerged (if one was opened). Call `unwatch_pull_request`, then report per
+the Output Contract and say plainly that the PR is still open.
 
 # Readiness gate
 
 All true on the latest commit: you have run the change and seen it work; a requested council
-passed; required checks are green; review bots have finished and each finding is fixed or
-dismissed with a reason; no human review requests changes; the branch is up to date and the host
-calls it mergeable; the PR is open and not a draft.
+passed on this diff (or after only non-material updates); required checks are green (note any
+optional failing checks in the handoff); review bots have finished and each finding is fixed or
+dismissed with a reason; required human approvals are satisfied and no human review requests
+changes; the branch is up to date and the host calls it mergeable; the PR is open and not a draft.
 
 # Asking the user
 

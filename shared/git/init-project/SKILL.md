@@ -58,8 +58,9 @@ metadata:
 
 ## Stage 3: Create the source
 
-1. Hosted: clone the empty repository with `t3_project_clone` into the chosen path. Local-only:
-   `git init` at the chosen empty path on `main`.
+1. Hosted: clone the empty repository into the chosen path using `../SKILL.md` Stage 3
+   (`t3_project_clone` inside T3 Code, or `git clone` outside T3). Local-only: `git init` at the
+   chosen empty path on `main`.
 2. Check the origin and that the repository is empty. Point an unborn hosted HEAD at `main` only
    once you have seen it is empty.
 3. Run the stack's official initializer in the source root with the real package name, without

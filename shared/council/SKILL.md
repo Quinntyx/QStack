@@ -35,9 +35,10 @@ One call is one round. The caller decides whether to run another.
 Use the design panel for a design round and the review panel for any other question, from Panels
 below. If the user named seats, use exactly those for this run.
 
-Call `orchestrator_capabilities` and route each model per
-`../subagents/model-selection/SKILL.md`. A model that is not listed is reported and left out,
-never replaced. With fewer than two seats, stop and say so.
+Use the thread's `orchestrator_capabilities` listing (calling it once per thread, and again only
+after an error or when the user names a different provider, per
+`../subagents/model-selection/SKILL.md`) and route each model accordingly. A model that is not
+listed is reported and left out, never replaced. With fewer than two seats, stop and say so.
 
 ## Stage 2: Brief
 
@@ -54,10 +55,11 @@ and what you have ruled out and why. Leave out the design you favor. These model
 pay for their judgment, not for them to rediscover the repository.
 
 **Review round: as little as possible.** The repository path, the base revision, the one diff
-command, the request in the user's own words, the rubric, and the decisions you made with a line
-of why for each. Leave out your exploration, your notes and your belief that it works: reviewers
-who explore on their own find what you missed, and reviewers handed your assumptions inherit
-them.
+command, the request in the user's own words, the rubric, and any fixed constraints or previously
+declined out-of-scope requests with a line of why for each. Leave out your exploration, your notes,
+rationalizations for implementation shortcuts, and your belief that it works, and tell reviewers
+they are free to challenge implementation choices that cause defects. Reviewers who explore on
+their own find what you missed, and reviewers handed your assumptions inherit them.
 
 When the caller needs a score, ask for one out of 10 against the rubric, to the caller's number of
 decimal places (at least one), and put both the precision and these anchors in the brief:
@@ -100,17 +102,26 @@ member's choice.
 
 1. Launch every member in parallel, each a fresh delegate. Do not edit the checkout while a
    member is reading it.
-2. The round closes when every member has finished. If runtime errors (such as quota, auth, or
-   unavailable-model failures) leave fewer than two seats with answers, stop and report the
-   failed seats and their errors to the caller instead of continuing on a single seat.
+2. The round closes when every member has finished. If a seat fails with a transient runtime error
+   (timeout, network error, 5xx, or proxy restart), retry that seat once (waiting about a minute
+   for **GPT 6.2 Sol** on `cliproxyapi`) before marking it failed. If runtime errors (such as
+   quota, auth, or unavailable-model failures) still leave fewer than two seats with answers, stop
+   and report the failed seats and their errors to the caller instead of continuing on a single
+   seat.
 
 ## Stage 4: Read the answers
 
 Read each answer whole, and check what it claims about the code or other facts you can verify.
 Return each seat's answer to the caller in its own words: whole when it is short, quoted where
 shortening would lose why a point mattered to that member, with the claims you checked marked
-as holding up or not. Then say where the seats agree and where they differ. Treat the seats'
-answers as strong signal toward the question, with the final judgment left to the caller.
+as holding up or not. Then say where the seats agree and where they differ.
+
+Seat disagreement is asymmetric when judging an implementation. One seat liking the current
+implementation or giving an uncritical approval does not cancel out or outweigh another seat's
+verified defects or architectural criticism, because a lenient seat can miss flaws. Do not average
+the seats or use a favorable seat to defend the current approach. Treat any single seat's
+substantiated technical or architectural concern as strong signal to step back and reassess the
+architecture on its merits, with the final judgment left to the caller.
 
 When a score was asked for, give each seat's score. If a seat's answer does not account
 for how far below 10 it scored, report the gap as unexplained. Never invent a score.

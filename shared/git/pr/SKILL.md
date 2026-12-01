@@ -12,7 +12,8 @@ metadata:
 
 - What to do with a PR, and the repository or PR URL, the branch or diff, and the task it serves.
   The PR may be anyone's, in anyone's repository.
-- Git, and `gh` for GitHub or `fj` or the Forgejo API for Forgejo, logged in.
+- Git, and T3's `pull_request_*` tools when available in this session, or `gh` for GitHub and `fj`
+  or the Forgejo API for Forgejo, logged in.
 - What the request allows:
   - "Open" or "create" a PR means publish it.
   - "Draft" or "write" the PR text means return the text without publishing. Opening a draft PR
@@ -87,30 +88,38 @@ in it.
    agent did along the way.
 4. A review reply answers the concern first, then gives the finding, the change with its commit
    references, the check, and what is still open. Attribute quotations correctly.
-5. For a PR an agent built, end the description with one line naming the models that did the
-   work, and the review if there was one: "Built with Opus 5.5 orchestrating DeepSeek V4.1
-   Flash, reviewed by a council of 6.2 Sol and Opus 5.5 with a final score of 9.83."
-   Name the models that actually ran; the score is the mean of the seats' final
-   scores. This line is the only mention of a model or agent tool: no model appears as a
-   co-author or contributor, and no "Generated with" line, tool badge or other attribution goes
-   in the description or in a commit trailer.
+5. In the user's own repositories (or repositories where they want model attribution), end the
+   description of an agent-built PR with one line naming the models that did the work, and the
+   review if there was one: "Built with Opus 5.5 orchestrating DeepSeek V4.1 Flash, reviewed by a
+   council of 6.2 Sol and Opus 5.5 with a final score of 9.83." Name the models that actually ran;
+   the score is the mean of the seats' final scores. Omit this line on external repositories
+   unless asked. When included, it is the only mention of a model or agent tool: no model appears
+   as a co-author or contributor, and no "Generated with" line, tool badge or other attribution
+   goes in the description or in a commit trailer.
 6. If the request publishes, go to Stage 4. A draft goes to Stage 5.
 
 ## Stage 4: Publish or revise
 
 1. Read the PR and its comments again, so you keep edits people made meanwhile and do not post a
    duplicate. Check the repository, base, head and draft state once more.
-2. Create on GitHub from files: `gh pr create --repo "$repo" --base "$base" --head "$head"
-   --title "$title" --body-file "$body_file"`, adding `--draft` only when a draft PR was asked
-   for. On Forgejo use `fj` or `POST /repos/{owner}/{repo}/pulls` with explicit head and base;
-   check how that host marks a draft before relying on it.
-3. To revise, edit the existing title and body; do not open a second PR. Post a review reply to
-   the thread it answers.
-4. Timeline comments on GitHub: `gh pr comment "$number" --repo "$repo" --body-file
-   "$body_file"`. On Forgejo: `POST /repos/{owner}/{repo}/issues/{number}/comments`, and
-   `PATCH /repos/{owner}/{repo}/issues/comments/{id}` to edit a comment you posted. Use the
-   host's logged-in client and keep tokens out of commands and output.
-5. If a write fails or times out, read the PR to see whether it landed before trying again.
+2. When T3's `pull_request_*` tools are available, use them to update, review, and reply on PRs
+   (`pull_request_update` to edit title/body/draft state and `pull_request_respond` for review
+   threads or PR comments). Use `pull_request_create` only when creating a PR for this thread's
+   own bound branch and repository (it pushes the current branch and links the PR automatically).
+3. Outside T3, for split PRs or other arbitrary heads/repositories that `pull_request_create`
+   cannot target, or for operations T3's PR tools do not cover:
+   - Create on GitHub from files: `gh pr create --repo "$repo" --base "$base" --head "$head"
+     --title "$title" --body-file "$body_file"`, adding `--draft` only when a draft PR was asked
+     for. On Forgejo use `fj` or `POST /repos/{owner}/{repo}/pulls` with explicit head and base;
+     check how that host marks a draft before relying on it. In T3, call `link_pull_request` (or
+     `link_pull_requests` for a split/stack) for any PR created or pushed via CLI.
+   - To revise, edit the existing title and body; do not open a second PR. Post a review reply to
+     the thread it answers.
+   - Timeline comments on GitHub: `gh pr comment "$number" --repo "$repo" --body-file
+     "$body_file"`. On Forgejo: `POST /repos/{owner}/{repo}/issues/{number}/comments`, and
+     `PATCH /repos/{owner}/{repo}/issues/comments/{id}` to edit a comment you posted. Use the
+     host's logged-in client and keep tokens out of commands and output.
+4. If a write fails or times out, read the PR to see whether it landed before trying again.
 
 ## Stage 5: Check and report
 

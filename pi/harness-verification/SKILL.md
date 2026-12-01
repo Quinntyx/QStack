@@ -21,14 +21,16 @@ metadata:
 
 # Entrypoint
 
-## Stage 1: Reproduce the flow
+## Stage 1: Reproduce or exercise the flow
 
-Run the entrypoint the user reported, with the input and environment that matter. Capture the
-result, the logs and the exit state, and a screenshot or trace when that is what shows the
-symptom. Keep the command or steps and the failing input.
+Run the entrypoint the user reported or the change affects, with the input and environment that
+matter. Capture the result, the logs and the exit state, and a screenshot or trace when that is
+what shows the behavior. Keep the command or steps and the input.
 
 Follow startup, cancellation, reconnect and similar paths when the request or the failure points
-at them. If nothing can be run, say so and go to Stage 2.
+at them. If the change behaves as expected and all checks pass, or if nothing can be run here,
+record what you observed (or what was blocked) and return directly to runtime-verification Stage 3.
+If you observe a defect, go to Stage 2.
 
 ## Stage 2: Trace the cause
 
@@ -41,8 +43,9 @@ the findings back to runtime-verification Stage 3.
 
 ## Stage 3: Repair
 
-Change the smallest component that owns the wrong behavior. Add a regression check, in an
-existing test path, when the failure is one that could come back.
+Resolve the cause at the component that owns the broken invariant rather than patching symptoms
+downstream. Add a regression check, in an existing test path, when the failure is one that could
+come back.
 
 ## Stage 4: Verify the repaired build
 

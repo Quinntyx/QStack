@@ -13,8 +13,10 @@ metadata:
   Follow the repository's own checks and reproduce the affected flow through its existing entrypoint.
 - Confirm the running program loaded the changed source and configuration. Inspect logs, exit
   status and resulting state; when appearance matters, inspect a capture of the affected view.
-- For a defect, trace the first departure from expected behavior, repair its owner, and rerun the
-  original flow and its regression check on the final change.
+- For a defect, trace the first departure from expected behavior. When the task permits a repair,
+  fix the component that owns the broken invariant and rerun the original flow and its regression
+  check on the final change; for read-only verification or reviews, report the finding without
+  editing.
 - Use the tools actually exposed in the session. Claude's native verification skills and Pi's
   extensions are not assumed to exist in Antigravity. Report unavailable runtime boundaries
   rather than claiming a source check exercised them.

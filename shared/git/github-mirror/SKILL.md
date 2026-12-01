@@ -65,13 +65,17 @@ Then go to Stage 3.
 A Forgejo push mirror force-updates and prunes the destination, so anything that exists only on
 GitHub is lost at the first sync. Settle the refs before that.
 
-1. Compare every branch and tag, not only the default branch.
-2. If the refs match, or every Forgejo head contains the GitHub history, go to Stage 4.
-3. If GitHub has refs Forgejo lacks, and bringing them over was asked for: fetch them into
-   temporary refs, check the objects and ancestry, push them to Forgejo with explicit refspecs,
-   and run this stage again.
-4. If branches have diverged or tags conflict, stop and ask which side wins, keeping both. Two
-   branches can share a tip SHA elsewhere and still differ; compare histories.
+1. Compare every branch name, tag name, and object ID, not only the default branch or commit
+   ancestry.
+2. Go to Stage 4 only when there are no GitHub-only branch or tag names, no conflicting tags, and
+   every shared branch on Forgejo matches or contains the GitHub branch history.
+3. If GitHub has branch or tag names Forgejo lacks, and bringing them over was asked for: fetch
+   them into temporary refs, check the objects and ancestry, push them to Forgejo with explicit
+   refspecs, and run this stage again.
+4. If GitHub has any destination-only branch or tag whose import or removal was not authorized, or
+   if any shared branch has diverged or tag conflicts, stop and ask which side wins before
+   creating or syncing the mirror. Two branches can share a tip SHA elsewhere and still differ;
+   compare both names and histories.
 
 ## Stage 4: Configure the mirror
 

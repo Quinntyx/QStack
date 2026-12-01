@@ -16,21 +16,20 @@ Edit these in plain words.
   when writing a tight brief and checking the diff would cost more than making the edit directly
   (typically a few dozen lines or tightly interwoven edits).
 - **Builders** implement cleanly separable chunks of work from an explicit brief. They do not
-  research, diagnose, design or review. Two builders are in use and being compared:
-  - **DeepSeek V4.1 Flash**, through OpenCode Go on Pi, always at max effort. The baseline
+  research, diagnose, design or review. Two builders are available:
+  - **DeepSeek V4.1 Flash**, through OpenCode Go on Pi, always at max effort. The default
     builder.
   - **Hy4 Flash Free**, on the **OpenCode** provider (`opencode`; it only runs on OpenCode and
     cannot run on Pi), at max effort or its highest available thinking setting. It is currently
-    free and being evaluated against DeepSeek V4.1 Flash; keep it on a tighter leash than DeepSeek
+    free and acceptable for simpler, well-bounded chunks; keep it on a tighter leash than DeepSeek
     with smaller, more explicit chunks and closer diff inspection.
-  - **Mixing and fallbacks:** Mix and alternate between the two so both get comparison data without
-    hurting output quality. When a task has two or more cleanly separable chunks, give at least one
-    chunk to each; on a single-chunk task, pick with `shuf -n1 -e deepseek hy4`. Give intricate
-    chunks to DeepSeek (or handle them in the thread). If the OpenCode provider is disabled or Hy4
-    Flash Free is not listed in `orchestrator_capabilities` on this machine, use DeepSeek V4.1
-    Flash and note that Hy4 was unavailable. Under quota pressure (OpenCode Go or DeepSeek rate
-    limits or quota errors), switch builder work to Hy4 Flash Free while it is free and OpenCode is
-    available, and note the switch.
+  - **Selection and fallbacks:** Use DeepSeek V4.1 Flash by default, and always give intricate
+    chunks to DeepSeek (or handle them in the thread). You may route simpler, cleanly bounded
+    chunks to Hy4 Flash Free when OpenCode is available. If OpenCode is disabled or Hy4 Flash Free
+    is not listed in `orchestrator_capabilities` on this machine, use DeepSeek V4.1 Flash and note
+    that Hy4 was unavailable. Under quota pressure (OpenCode Go or DeepSeek rate limits or quota
+    errors), switch builder work to Hy4 Flash Free while it is free and OpenCode is available, and
+    note the switch.
   - **Builder review:** After reading each builder's diff (either model), emit one searchable
     `builder_review:` line in intermediate thread output so thread-history search finds it across
     runs, and include a short 1-2 line overall builder note in your final report:

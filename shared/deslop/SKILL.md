@@ -1,10 +1,11 @@
 ---
 name: deslop
 description: "Use before writing any English text that leaves the conversation for a person to
-  read, however short: commit messages, PR and issue text, review replies and comments, emails
-  and direct messages, READMEs, docs, posts, reports saved to a file. Also when asked to
-  de-slop, humanize or tighten text. Not for replies in the chat itself, not for code, and not
-  for rewording the user's own text unless they ask."
+  read, however short: commit messages that will be pushed or stay in history, PR and issue text,
+  review replies and comments, emails and direct messages, READMEs, docs, posts, reports saved to
+  a file. Also when asked to de-slop, humanize or tighten text. Not for replies in the chat
+  itself, unpublished local checkpoint commits inside a squash-merged branch, code, or rewording
+  the user's own text unless they ask."
 metadata:
   type: guideline
 ---

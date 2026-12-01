@@ -28,9 +28,11 @@ title, clientRequestId)`. Only `task` is required.
   on its own branch, cut from your current commit. Uncommitted edits stay behind. The child can
   open a PR from it when its task allows.
 - `mode`: `'async'` (the default) returns at once and the result arrives later as a wake turn.
-  `'wait'` blocks this turn, for a result you cannot continue without.
-- `timeoutMs`: how long a `'wait'` blocks, 10 minutes by default. When it runs out the child
-  keeps working and its result still arrives. A deadline for the work itself goes in the brief.
+  `'wait'` blocks briefly for a result this turn needs right away; use `'async'` and completion
+  wakes for multi-minute work.
+- `timeoutMs`: `'wait'` mode only, capped by the live tool schema (currently 45 seconds). When it
+  runs out, the child keeps working and its result still arrives as a wake. A deadline for the
+  work itself goes in the brief.
 - `runtimeMode`: leave it out unless the user asks for one. A child cannot have a broader mode
   than this thread. `interactionMode: 'plan'` makes the child plan before it edits.
 - `title`: the T3 UI lists children by it, so make it say what the child is doing.

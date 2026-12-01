@@ -123,7 +123,9 @@ serious compute, or would blindside my mental model of the project. Standing gra
 - Merging, pushing to default branches, force-pushing published or shared branches, deleting files
   without `trash`, opening or commenting on PRs and issues, sending emails or messages, touching
   production, or editing installed or generated files instead of their tracked source.
-- Launching model training runs, long benchmarks, or migrations over live data without sign-off.
+- Launching model training runs, long benchmarks, or migrations over live data without sign-off
+  (unless the request explicitly asks for a training run or long benchmark with `full stop`, as
+  scoped in `../full-stop/SKILL.md`).
 - Changing how the data model is implemented, altering core contracts, or pulling in new libraries
   (unless the requested feature obviously needs a library and hand-rolling it would be foolish).
 
