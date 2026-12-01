@@ -62,10 +62,11 @@ Put large inputs in files and give their paths.
    first: edits you have not committed do not exist there. T3 makes the worktree; a checkout
    made in the shell, or a path written in a brief, does not bind a child to a project.
 5. Within a squash-merged task branch, manage Git however helps you orchestrate cleanly:
-   checkpoint before launching children, let children make short one-line commits you can
-   cherry-pick or drop, or commit results yourself. How you slice commits inside the branch is up
-   to you; if a child commits inside a shared checkout, have its brief tell it to stage only its
-   owned paths so it does not sweep up sibling edits.
+   checkpoint before launching children, and commit or roll back after inspecting what came back.
+   When multiple children run in parallel in a shared checkout (`isolation: 'shared'`), have only
+   the parent commit so concurrent children never race on `.git/index.lock` or the shared staging
+   area. Let a child make its own commits only in an isolated worktree (`isolation: 'worktree'`)
+   or when it is the only writer running.
 
 ## Stage 4: Wait
 

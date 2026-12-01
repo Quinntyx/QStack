@@ -34,7 +34,8 @@ every tier.
 
 When investigating a failure, keep an input that reproduces it and trace to the first point where
 behavior departs from what was intended before proposing a repair. A review changes nothing. A
-fix changes the smallest component that owns the wrong behavior.
+fix resolves the cause at the component that owns the broken invariant rather than patching
+symptoms downstream.
 
 ## Stage 2: Exercise the change
 

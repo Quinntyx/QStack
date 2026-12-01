@@ -28,7 +28,7 @@ The other models each have one job:
 
 | Job | Model |
 | --- | --- |
-| Builder: implements cleanly separable chunks from an explicit brief | DeepSeek V4.1 Flash (OpenCode Go on Pi) and Hy4 Flash Free (OpenCode provider, free, tighter leash, mixed in to compare), max effort |
+| Builder: implements cleanly separable chunks from an explicit brief | DeepSeek V4.1 Flash (OpenCode Go on Pi, default) and Hy4 Flash Free (OpenCode provider, optional free builder for simpler chunks and quota fallback), max effort |
 | Review panel | GPT 6.2 Sol, Claude Opus 5.5 |
 | Design panel | Claude Fable 5.2, GPT 6.2 Astra |
 
@@ -39,7 +39,8 @@ Panels section of [`shared/council/SKILL.md`](shared/council/SKILL.md).
 
 ## Skills
 
-Everything in `shared/` works in all three harnesses.
+Everything in `shared/` installs into all three harnesses (runtime prerequisites vary by skill;
+see the T3 Code and Context.dev notes below).
 
 | Skill | Use |
 | --- | --- |
@@ -64,9 +65,11 @@ shared skills ask for:
 where its settings live, how it launches child agents, how it checks a running change. Shared
 skills name these by name and never mention a harness-specific tool.
 
-Delegation goes through T3 Code's `delegate_task` MCP tool, so several skills expect T3 Code. In
-T3, use the provider configured for the model. Standalone Antigravity can load the skills, but
-T3-managed delegation requires a T3 session.
+Cross-provider delegation, worktree isolation, and councils go through T3 Code's `delegate_task`
+MCP tool, so skills that rely on them expect a T3 Code session (Claude Code can also use its
+native foreground `Agent` for same-provider Claude models without extra settings). In T3, use the
+provider configured for the model. Standalone harnesses can load the skills, but T3-managed
+delegation and thread tools require a T3 session.
 
 `web-search` falls back to [Context.dev](https://context.dev), a hosted browser and search API,
 when the harness's own tools and curl cannot get a page, and for screenshots of public pages.
@@ -100,10 +103,12 @@ bin/qstack install antigravity --home ~/.gemini-work  # another Gemini directory
 bin/qstack install antigravity --dir .agents/skills   # project skills only
 ```
 
-A harness gets every skill in `shared/` plus its own folder. `--only full-stop,council` installs a
-subset and `--dry-run` shows what would change. These options apply to every selected target.
-`install` never overwrites a file or directory that is not already a QStack link; it reports a
-conflict, continues with the other targets, and exits unsuccessfully if any target had conflicts.
+A harness gets every skill in `shared/` plus its own folder. `--only <names>` installs only the
+listed skills without resolving sibling dependencies (best for refreshing part of an existing
+installation, e.g. `--only full-stop,council`), and `--dry-run` shows what would change. These
+options apply to every selected target. `install` never overwrites a file or directory that is not
+already a QStack-owned link or marked copy; it reports a conflict, continues with the other
+targets, and exits unsuccessfully if any target had conflicts.
 
 Pi needs no explicit target: it uses `--profile NAME`, then `--home DIR`, then
 `$PI_CODING_AGENT_DIR` if set. Otherwise it installs into every existing profile under
@@ -163,9 +168,10 @@ Two skills only work reliably when the agent is reminded of them in every sessio
 `estimate-time` needs the agent to know that agent work takes minutes and hours and that the
 skill exists. A skill description alone does not do that, because nothing triggers it when a
 model is about to write "this will take two weeks". `deslop` needs to be loaded before any text
-that leaves the conversation, and without a reminder agents skip it for short text: asked to
-commit a staged change, they wrote the message without it because the message was short. So
-each harness folder has an `APPEND_SYSTEM.md` with both reminders, and `install` adds it:
+that leaves the conversation (aside from unpublished local checkpoint commits inside a
+squash-merged branch), and without a reminder agents skip it for short text: asked to commit a
+staged change, they wrote the message without it because the message was short. So each harness
+folder has an `APPEND_SYSTEM.md` with both reminders, and `install` adds it:
 
 - **Claude Code:** as the link `rules/qstack.md` in the config directory. Claude Code loads every
   file in `rules/` at the start of a session.

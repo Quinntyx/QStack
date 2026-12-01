@@ -12,7 +12,9 @@ metadata:
 
 - A report, a question, an issue URL, a failure you can reproduce, or a feature request, in any
   repository, whoever owns it.
-- Read access to the repository and its discussions, and a logged-in client for any write.
+- Read access to the repository and its discussions, and T3's issue tools (`list_issues`,
+  `read_issue`, `create_issue`, `comment_on_issue`, `set_issue_state`, `link_issue`) when
+  available, or a logged-in CLI client (`gh` / `fj`) for any write.
 - What the request allows:
   - "File", "open", "create", "submit" or "post" an issue means publish it.
   - "Reply" or "respond" means post that reply.
@@ -73,8 +75,9 @@ missing.
    the source against the current code. A reproduction you did not run is marked as not run. If
    essential evidence is missing, ask for it or write the draft as explicitly incomplete; do not
    fill the gap with invented detail.
-5. A duplicate that already records everything you have goes to Stage 6 with its link. A
-   duplicate you can add evidence to, and a new report, go to Stage 4.
+5. For a duplicate: go to Stage 6 with the existing issue's link unless the user explicitly
+   authorized commenting on an existing issue and you have new evidence to add; only then go to
+   Stage 4 as a reply. New reports go to Stage 4.
 
 ## Stage 4: Write it
 
@@ -102,20 +105,27 @@ in it.
 
 ## Stage 5: Publish or update
 
-1. Read the destination and the issue again. For a new issue, repeat the duplicate search; a
-   duplicate found now goes back to Stage 4 as a reply. For a revision, keep edits people made
-   meanwhile.
-2. Create on GitHub from a file: `gh issue create --repo "$repo" --title "$title" --body-file
-   "$body_file"`, with `--label` for each label that is warranted. Issue types go through the
-   API where the repository supports them.
-3. Reply on GitHub with `gh issue comment "$number" --repo "$repo" --body-file "$body_file"`.
-   Revise an issue with `gh issue edit "$number" --repo "$repo" --title "$title" --body-file
-   "$body_file"`. To revise a comment, confirm its ID and that it is yours, and target that ID.
-4. On Forgejo use `fj`, or `POST /repos/{owner}/{repo}/issues` to create,
-   `POST /repos/{owner}/{repo}/issues/{number}/comments` to reply, and
-   `PATCH /repos/{owner}/{repo}/issues/{number}` to revise, sending label IDs. Use the host's
-   logged-in client and keep tokens out of commands and output.
-5. If a write fails or times out, read the destination to see whether it landed before trying
+1. Read the destination and the issue again. For a new issue, repeat the duplicate search; if a
+   duplicate appears now, apply Stage 3 step 5 (return the existing issue's link at Stage 6
+   unless the user explicitly authorized replying on an existing issue and you have new evidence,
+   in which case return to Stage 4 as a reply). For a revision, keep edits people made meanwhile.
+2. When T3's issue tools are available for the project's tracker, use `create_issue`,
+   `comment_on_issue`, and `set_issue_state`, and call `link_issue` for every issue you file or
+   take on.
+3. Outside T3, or for operations T3's issue tools do not cover (such as editing an existing issue
+   or comment, or setting host-specific issue types):
+   - Create on GitHub from a file: `gh issue create --repo "$repo" --title "$title" --body-file
+     "$body_file"`, with `--label` for each label that is warranted. Issue types go through the
+     API where the repository supports them.
+   - Reply on GitHub with `gh issue comment "$number" --repo "$repo" --body-file "$body_file"`.
+     Revise an issue with `gh issue edit "$number" --repo "$repo" --title "$title" --body-file
+     "$body_file"`. To revise a comment, confirm its ID and that it is yours, and target that ID.
+   - On Forgejo use `fj`, or `POST /repos/{owner}/{repo}/issues` to create,
+     `POST /repos/{owner}/{repo}/issues/{number}/comments` to reply, and
+     `PATCH /repos/{owner}/{repo}/issues/{number}` to revise, sending label IDs. Use the host's
+     logged-in client and keep tokens out of commands and output.
+   - In T3, call `link_issue` after filing or taking on an issue via CLI.
+4. If a write fails or times out, read the destination to see whether it landed before trying
    again, and keep the draft text. A permission or API error goes to Stage 6 with the draft.
 
 ## Stage 6: Check and report

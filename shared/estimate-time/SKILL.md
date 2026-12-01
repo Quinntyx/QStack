@@ -99,14 +99,17 @@ Go to Stage 4.
 Check the anchored figure against the parts that can move it:
 
 ```
-slow_commands = Σ (duration × runs) for commands over about 30 s
+slow_commands = Σ (duration × runs) for commands over a minute
 delegate_wait = longest child in each parallel batch, summed across sequential batches
+                (include only child wait that blocks the unit being estimated)
 ```
 
-Most commands finish in under a second, so only the named slow ones add command time. Compare
-`slow_commands + delegate_wait` with the anchor row's usual slow-command time. When yours is
-larger, add the excess to the anchor; otherwise keep the anchor. The outcome distribution is
-right-skewed, so make the range wider above the estimate than below it.
+Most commands finish in under a second, so count only commands over a minute. On a whole-task
+estimate, `delegate_wait` covers async parallel batches; on a parent turn, include only blocking
+child wait (async children usually run after the parent turn ends). Compare `slow_commands` and
+any extra `delegate_wait` against what the anchor row already includes: add only the excess to the
+anchor, and otherwise keep the anchor. The outcome distribution is right-skewed, so make the range
+wider above the estimate than below it.
 
 For a model with no row of its own, build the figure bottom-up instead:
 `turn = steps × seconds_per_step(model) + slow_commands + delegate_wait`, taking the steps from

@@ -59,8 +59,10 @@ Everything else (locate, clone, fork, branch, commit, push) continues at Stage 2
 
 1. Check the destination is empty or already this repository. Leave anything else there alone
    and report the collision.
-2. Clone with T3 `t3_project_clone`, passing the remote and the destination. If T3 cannot do it,
-   say so; do not make the checkout in the shell or in a delegate's brief.
+2. When cloning a project checkout inside T3 Code, use `t3_project_clone` with the remote and
+   destination. Outside T3, or for a temporary read-only clone to inspect third-party source,
+   `git clone` in the shell is fine; do not treat a shell clone as a T3-managed project checkout
+   or delegate worktree.
 3. Fork only when the user asked for a fork. A clone request does not authorize a fork, a
    migration, a mirror, a visibility change, a push or a PR.
 4. Check the origin, the default branch and tracking. A fork of someone else's repository keeps
@@ -81,9 +83,11 @@ Everything else (locate, clone, fork, branch, commit, push) continues at Stage 2
    branch another checkout is using.
 4. To move this thread onto a new branch in its own project, use `t3_worktree_handoff` as the
    last call of the turn, with a continuation prompt. It ends the live session.
-5. Several agents writing to one repository at once each get a `delegate_task` with
-   `isolation:'worktree'`. T3 cuts each checkout from your last commit, so commit first.
-   `../subagents/SKILL.md` covers delegation.
+5. When delegating work to several agents on one repository, follow `../subagents/SKILL.md` for
+   isolation: shared checkout (`isolation: 'shared'`) for disjoint chunks with only the parent
+   committing, and `isolation: 'worktree'` when children touch overlapping files, build competing
+   versions, or open independent PRs (T3 cuts each worktree from your last commit, so commit
+   first).
 6. A new top-level thread is launched with `t3_thread_launch`, with the project and an explicit
    `workspaceStrategy`, when the user asks for a thread or a skill the user invoked calls for one.
 7. For stacked PRs and T3 thread stacks, keep each stacked branch cut from its base branch and
@@ -101,8 +105,10 @@ Everything else (locate, clone, fork, branch, commit, push) continues at Stage 2
 3. Commit when the task includes committing; Publication below says when it does. Use readable
    conventional commit messages (`feat:`, `fix:`, `chore:` and so on) unless the repository uses
    another format, keeping them short, typically a single line or single sentence rather than a
-   multi-paragraph body that can drift from the code. Wording follows `../deslop/SKILL.md`, and no
-   model or agent tool appears as a co-author or in any trailer.
+   multi-paragraph body that can drift from the code. Wording for commits that will be pushed or
+   stay in history follows `../deslop/SKILL.md` (unpublished local checkpoint commits inside a
+   squash-merged branch do not need a `deslop` pass), and no model or agent tool appears as a
+   co-author or in any trailer.
 4. **Within a single task or PR branch that will be squash-merged** (unless the user said "no
    commit", and not on `main`, `dev`, or a branch with others stacked on it), use Git aggressively
    to manage working state: make checkpoint commits before risky edits or subagent runs, roll back
@@ -145,8 +151,9 @@ Edit these in plain words. They are one person's conventions; replace them with 
   GitHub if Forgejo definitely has no such repository.
 - My clones live at `~/docs/src/<repo>/main`. A clone of someone else's repository lives at
   `~/docs/src/<owner>_<repo>/main`.
-- My repositories have `main` and `dev`. Feature branches are named `feat-<description>` and cut
-  from `dev`. My PRs squash-merge.
+- Check which branches a repository actually has first. When one of my repositories has both
+  `main` and `dev`, feature branches are named `feat-<description>` and cut from `dev`; when it
+  only has `main`, branch from `main`. My PRs squash-merge.
 - In a `dev` checkout of one of my repositories, a request to implement something includes
   committing and pushing it. A requested chezmoi change includes commit, push to `main` and a
   targeted apply; my `edit-config` skill, kept with my dotfiles, owns that.
