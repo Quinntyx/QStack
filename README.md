@@ -183,9 +183,9 @@ folder has an `APPEND_SYSTEM.md` with both reminders, and `install` adds it:
   so T3's managed sessions get it too. Antigravity's block also tells the agent to talk at the
   component and architecture level instead of listing file paths unless asked or the file itself
   is the unit being discussed, to re-read its active skills, their references, and (in T3 Code)
-  this thread's uncompacted messages after its context is compacted (because Antigravity's
-  compaction summary drops them), and to narrow searches and pass line ranges on large code files
-  so context stays below 200k tokens.
+  this thread's uncompacted messages from the start after compaction so it checks for intention
+  drift, tunnel vision, and recency bias against the initial user messages, and to narrow searches
+  and pass line ranges on large code files so context stays below 200k tokens.
 
 Pass `--no-system` to skip it. `--dir` skips it too, since a bare skills directory has no place
 for one. `--only` also skips the prompt. If a dotfile manager owns the target prompt file, the

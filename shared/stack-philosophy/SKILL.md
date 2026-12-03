@@ -77,6 +77,14 @@ A review is for getting the requested change right, not turning it into a bigger
 the source of truth rather than prose docs that copy what the code already says and go stale;
 plans (`PLAN.md`) are scaffolding for unbuilt work and disappear as parts merge.
 
+When I ask to change or remove existing behavior, I mean change, not add beside the old version.
+Migrate existing data by default only when the data model stays compatible and the migration is
+just moving or reformatting data into its new home. When the request changes or removes the data
+model and compatibility would require adapters, shims, or keeping duplicate legacy code around,
+skip the migration and delete the old code. The bare minimum for unmigrated legacy data is safe,
+non-destructive handling: opening old data must not crash, and must never destroy the unmigrated
+data on disk or in the database, so I can build an explicit adapter later if I want one.
+
 ## Models and cost
 
 Where I differ from tstack is budget, and my beliefs about which models should do what slide as
@@ -126,8 +134,9 @@ serious compute, or would blindside my mental model of the project. Standing gra
 - Launching model training runs, long benchmarks, or migrations over live data without sign-off
   (unless the request explicitly asks for a training run or long benchmark with `full stop`, as
   scoped in `../full-stop/SKILL.md`).
-- Changing how the data model is implemented, altering core contracts, or pulling in new libraries
-  (unless the requested feature obviously needs a library and hand-rolling it would be foolish).
+- Changing how the data model is implemented (unless the request explicitly or implicitly calls
+  for that data-model change), altering core contracts, or pulling in new libraries (unless the
+  requested feature obviously needs a library and hand-rolling it would be foolish).
 
 Everything else inside the request: decide, finish the work, and explain the architecture-level
 calls you made. Inside a single task branch that will be squash-merged, I want you to treat Git as

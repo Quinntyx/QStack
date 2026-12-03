@@ -16,7 +16,9 @@ metadata:
 ## Output Contract
 
 - A merged PR, or the PR left open and unmerged with one focused question.
-- A report naming the PR link, the merge commit, your proof and every decision you made.
+- A report centered on the final architecture and what was built, naming the PR link, the merge
+  commit, your proof, every decision you made, and any council handoff chart (without a
+  round-by-round tally of council scores or per-round fixes).
 - No PR watch left active.
 
 # Entrypoint
@@ -46,5 +48,7 @@ configured, never around it.
 
 ## Stage 4: Report
 
-Confirm the host shows the PR merged. Report the PR link, merge commit, proof and decisions. If
-someone else merged it first, report what you observed.
+Confirm the host shows the PR merged. Present the final architecture and what was built, along
+with the PR link, merge commit, proof, decisions, and any council handoff chart (without a
+round-by-round tally of review findings or scores). Report what you observed if someone else
+merged it first.
