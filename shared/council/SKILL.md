@@ -23,8 +23,9 @@ metadata:
 ## Output Contract
 
 - Each seat's answer in its own words, with the claims you checked marked as holding up or not.
-- When scores were asked for, each seat's per-category ratings and their mean (and, with a
-  comparison, the same for every thing compared).
+- When scores were asked for, each seat's per-category ratings, their mean (and, with a
+  comparison, the same for every thing compared), and any rubric edit since an earlier round with
+  the refactor that caused it.
 
 One call is one round. The caller decides whether to run another.
 
@@ -55,8 +56,19 @@ and what you have ruled out and why. Leave out the design you favor. These model
 pay for their judgment, not for them to rediscover the repository.
 
 **Review round: as little as possible.** The repository path, the base revision, the one diff
-command, the request in the user's own words, the rubric (the list of categories being rated), and
-any fixed constraints or previously declined out-of-scope requests with a line of why for each.
+command, the user's request, the rubric (the list of categories being rated), and any fixed
+constraints or previously declined out-of-scope requests with a line of why for each.
+
+- **User request:** For a single prompt or short thread, quote the user's message(s) verbatim
+  rather than paraphrasing. After a longer design discussion before building, include the
+  pre-build design or plan the user signed off on alongside verbatim quotes of the user messages
+  that set requirements, constraints, or overrides (adding a short neutral note of what a reply
+  like "that sounds good" referred to, where needed). Strip council, round-cap, and score
+  directives (such as `full stop`, `council 9.5`, or `10x`) from quoted messages so blinding stays
+  intact. If earlier turns were compacted, read the exact messages back from thread history
+  (`t3_thread_read` with `view: 'messages'` and `afterPosition: -1`) rather than reconstructing
+  them from a summary.
+
 Leave out your exploration, your notes, rationalizations for implementation shortcuts, and your
 belief that it works, and tell reviewers they are free to challenge implementation choices that
 cause defects. Reviewers who explore on their own find what you missed, and reviewers handed your
@@ -72,6 +84,12 @@ When the caller needs scores, pass the rated categories and ask reviewers to rat
 from 1 to 10 to the caller's number of decimal places (at least one), with no overall score.
 Reviewers left to choose a precision answer in whole numbers, so a target of 9.5 is then out of
 reach. State only the categories and precision, never the target and never numeric score anchors.
+
+Across follow-up review rounds on the same change, keep the rubric unchanged unless a major
+refactor or redesign removes a category or replaces an architectural boundary. Never edit the
+rubric to soften criteria, drop a user requirement, or remove a category that scored poorly. Record
+any rubric edit and the refactor that caused it alongside the round's results so comparisons
+across rounds stay honest.
 
 **Comparison: matched pairs.** Compare like with like, one item at a time:
 
@@ -100,16 +118,18 @@ member's choice.
 
 1. Launch every member in parallel, each a fresh delegate. Do not edit the checkout while a
    member is reading it.
-2. The round closes when every member has finished. If a seat fails with a transient runtime error
-   (timeout, network error, 5xx, or proxy restart), retry that seat once (waiting about a minute
-   for **GPT 6.2 Sol** on `cliproxyapi`) before marking it failed. If runtime errors (such as
-   quota, auth, or unavailable-model failures) still leave fewer than two seats with answers, stop
-   and report the failed seats and their errors to the caller. Never continue on a single seat or
-   act on its findings to "make progress" while waiting on the missing seat. Acting on one model
-   alone warps the code and PR direction toward that model's priorities and tics, and recency bias
-   then traps you in tunnel vision on the components it emphasized. A council works because
-   different models pull in different directions and counterbalance each other's blind spots,
-   keeping the big-picture direction stable.
+2. Wait for every member to finish unless failed seats already make a valid round impossible. If a
+   seat fails with a transient runtime error (timeout, network error, 5xx, or proxy restart), retry
+   that seat once (waiting about a minute for **GPT 6.2 Sol** on `cliproxyapi`) before marking it
+   failed. As soon as non-transient failures (such as quota, 429 cooldown, auth, or
+   unavailable-model errors) or an exhausted retry leave fewer than two seats capable of
+   answering, cancel every still-running seat immediately with `task_cancel`, then stop and report
+   the failed seats and their errors to the caller. Never continue on a single seat or act on its
+   findings to "make progress" while waiting on the missing seat. Acting on one model alone warps
+   the code and PR direction toward that model's priorities and tics, and recency bias then traps
+   you in tunnel vision on the components it emphasized. A council works because different models
+   pull in different directions and counterbalance each other's blind spots, keeping the
+   big-picture direction stable.
 
 ## Stage 4: Read the answers
 
