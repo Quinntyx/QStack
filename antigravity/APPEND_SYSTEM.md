@@ -25,10 +25,13 @@ A compaction summary does not carry the instructions of the skills you were foll
 repeated compactions can drop earlier user instructions or overrides from this thread. After your
 context is compacted or summarized, before you take another step, read again the `SKILL.md` of
 every skill the summary shows in use and every reference file the remaining work relies on. In T3
-Code, also read this thread's conversation history (`t3_thread_read` with `view: 'messages'`),
-especially before launching subagents, councils, benchmarks, or training runs, to recover any
-dropped user requests, restrictions, or overrides. Do not continue from the summary's next steps
-alone.
+Code, also read this thread's conversation history from the beginning (`t3_thread_read` with
+`view: 'messages'` and `afterPosition: -1`), along with any later overrides, especially before
+launching subagents, councils, benchmarks, or training runs. Before acting on whatever sits at the
+end of the summary, pause and compare your current direction against the initial user messages at
+the start of the thread: check for intention drift, tunnel vision, and recency bias (over-indexing
+on the most recent action, finding, or tool output at the expense of the original goal). Do not
+continue from the summary's next steps alone.
 
 ## Reading files and search output
 

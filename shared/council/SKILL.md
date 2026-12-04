@@ -23,8 +23,8 @@ metadata:
 ## Output Contract
 
 - Each seat's answer in its own words, with the claims you checked marked as holding up or not.
-- When a score was asked for, each seat's score, and with a comparison its score for every thing
-  compared.
+- When scores were asked for, each seat's per-category ratings and their mean (and, with a
+  comparison, the same for every thing compared).
 
 One call is one round. The caller decides whether to run another.
 
@@ -55,25 +55,23 @@ and what you have ruled out and why. Leave out the design you favor. These model
 pay for their judgment, not for them to rediscover the repository.
 
 **Review round: as little as possible.** The repository path, the base revision, the one diff
-command, the request in the user's own words, the rubric, and any fixed constraints or previously
-declined out-of-scope requests with a line of why for each. Leave out your exploration, your notes,
-rationalizations for implementation shortcuts, and your belief that it works, and tell reviewers
-they are free to challenge implementation choices that cause defects. Reviewers who explore on
-their own find what you missed, and reviewers handed your assumptions inherit them.
+command, the request in the user's own words, the rubric (the list of categories being rated), and
+any fixed constraints or previously declined out-of-scope requests with a line of why for each.
+Leave out your exploration, your notes, rationalizations for implementation shortcuts, and your
+belief that it works, and tell reviewers they are free to challenge implementation choices that
+cause defects. Reviewers who explore on their own find what you missed, and reviewers handed your
+assumptions inherit them.
 
-When the caller needs a score, ask for one out of 10 against the rubric, to the caller's number of
-decimal places (at least one), and put both the precision and these anchors in the brief:
+Ask reviewers for both concrete defects and an architectural read of the change: whether the issues
+they found share root causes or point to a broader design mismatch, whether any component carries a
+large bug surface area that should be closed or simplified, and any suggested refactors within the
+request's scope that could eliminate whole classes of bugs. Frame refactors as suggestions for the
+parent to weigh rather than mandatory changes.
 
-- **10**: no defects found.
-- **9**: no blocking defects (scores between 9 and 10 reflect only non-blocking defects; scores
-  below 9 reflect at least one blocking defect).
-
-Tell reviewers to score on defects found in the change and in the checks this environment can run,
-and to note anything that could not be verified live (such as an unavailable platform or device) as
-unverified coverage without deducting points for it. Reviewers left to choose a precision answer in
-whole numbers, so a target of 9.5 is then out of reach; without explicit anchors they treat 10 as
-full merge confidence and dock points for checks the setup cannot run. State only the precision and
-anchors, never the target.
+When the caller needs scores, pass the rated categories and ask reviewers to rate each category
+from 1 to 10 to the caller's number of decimal places (at least one), with no overall score.
+Reviewers left to choose a precision answer in whole numbers, so a target of 9.5 is then out of
+reach. State only the categories and precision, never the target and never numeric score anchors.
 
 **Comparison: matched pairs.** Compare like with like, one item at a time:
 
@@ -90,8 +88,8 @@ anchors, never the target.
    when none can be obtained (for example behind a login wall or blocked page), stop and ask the
    user for captures or to drop that product from the comparison. When a product has no
    counterpart for an item, write that beside the item.
-3. Give the reviewers the pairs, and ask for a score for each product and what they liked
-   better about each.
+3. Give the reviewers the pairs, and ask for a 1 to 10 rating per category for each product (with
+   no overall score) and what they liked better about each.
 
 **Open question: what an outsider needs to answer it.** Leave out the answer you expect.
 
@@ -106,8 +104,12 @@ member's choice.
    (timeout, network error, 5xx, or proxy restart), retry that seat once (waiting about a minute
    for **GPT 6.2 Sol** on `cliproxyapi`) before marking it failed. If runtime errors (such as
    quota, auth, or unavailable-model failures) still leave fewer than two seats with answers, stop
-   and report the failed seats and their errors to the caller instead of continuing on a single
-   seat.
+   and report the failed seats and their errors to the caller. Never continue on a single seat or
+   act on its findings to "make progress" while waiting on the missing seat. Acting on one model
+   alone warps the code and PR direction toward that model's priorities and tics, and recency bias
+   then traps you in tunnel vision on the components it emphasized. A council works because
+   different models pull in different directions and counterbalance each other's blind spots,
+   keeping the big-picture direction stable.
 
 ## Stage 4: Read the answers
 
@@ -123,8 +125,10 @@ the seats or use a favorable seat to defend the current approach. Treat any sing
 substantiated technical or architectural concern as strong signal to step back and reassess the
 architecture on its merits, with the final judgment left to the caller.
 
-When a score was asked for, give each seat's score. If a seat's answer does not account
-for how far below 10 it scored, report the gap as unexplained. Never invent a score.
+When scores were asked for, report each seat's per-category ratings and compute that seat's score
+as the arithmetic mean of its category ratings (for comparisons, compute the mean per product per
+seat). Never average across seats; each seat keeps its own mean. If a seat's answer does not
+account for a category rated below 10, report the gap as unexplained. Never invent a score.
 
 # Panels
 

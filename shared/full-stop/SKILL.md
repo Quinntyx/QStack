@@ -32,12 +32,17 @@ metadata:
 ## Output Contract
 
 - The PR open, unmerged and ready per the Readiness gate, or a blocked state with one question.
-- A handoff naming the PR link, final head, verdict, proof, remaining risks, the decisions and
-  any workflow deviations you made for the user, and any out-of-scope bugs, potential
-  improvements, or architectural friction you ran into in the codebase with your recommendation if
-  they warrant follow-up. If builders ran, include a brief honest assessment of how each builder
-  performed per `../subagents/model-selection/SKILL.md`. If a council ran, include each round's
-  scores.
+- A handoff centered on the final architecture and what was built, naming the PR link, final head,
+  verdict, proof, remaining risks (including any intentionally unmigrated legacy data formats),
+  the decisions and any workflow deviations you made for the user, and any out-of-scope bugs,
+  potential improvements, or architectural friction you ran into in the codebase with your
+  recommendation if they warrant follow-up. If builders ran, include a brief honest assessment of
+  how each builder performed per `../subagents/model-selection/SKILL.md`. Do not write a
+  round-by-round tally of council scores, individual findings from each round, or what you fixed
+  between rounds; present the final state instead. If a council ran, note any rubric changes made
+  after a refactor, and for runs of two or more rounds include the rendered score-trajectory chart
+  (via `html_preview` and `html_render`) marking turning points such as major refactors,
+  redesigns, and rubric changes.
 - No PR watch or check-back schedule left active, and no delegate left running.
 
 # Entrypoint
@@ -86,8 +91,9 @@ decisions bind this work.
 Research the request yourself: read the code it touches, understand the existing models and
 conventions it lives inside, and search the web for how others have built the same thing when
 that would inform the design. Design for coherence with the rest of the codebase: fit the change
-into one clear model, and when the task replaces an existing pattern, plan to retire the old path
-rather than straddling both.
+into one clear model, and when the task changes or removes existing behavior or data models,
+follow Legacy migrations and compatibility below so the old path retires cleanly rather than
+straddling both.
 
 If the request turns on a significant architecture choice, or asks you to be creative, hold a
 design round with `../council/SKILL.md` and hand it everything you found. While it runs, work
@@ -164,9 +170,9 @@ Make the diff small, coherent, limited to the request, and clean enough for futu
 imitate.
 
 - In the code this change adds or touches, keep one consistent model: clean up sloppy boundaries,
-  naming, ownership, local workarounds, or competing patterns introduced along the way, and finish
-  any partial transition the task started, without adding speculative abstractions or touching
-  unrelated code.
+  naming, ownership, local workarounds, or competing patterns introduced along the way, delete
+  retired legacy code paths per Legacy migrations and compatibility, and finish any partial
+  transition the task started, without adding speculative abstractions or touching unrelated code.
 - Read every test that was added. Delete the ones that would not catch a real mistake.
 - Delete comments that narrate the code or restate it.
 - Run the project's formatter and linter.
@@ -214,6 +220,30 @@ passes and only required human approvals remain), or **blocked**.
 
 Leave the PR open and unmerged (if one was opened). Call `unwatch_pull_request`, then report per
 the Output Contract and say plainly that the PR is still open.
+
+# Legacy migrations and compatibility
+
+When a task removes or changes existing behavior or storage, choose the migration level by whether
+the underlying data model stays compatible:
+
+- **Compatible data model (trivial migration):** The underlying type and semantics of the data are
+  unchanged, and the change only moves, renames, or reformats where it lives (for example moving a
+  field or table in a SQL database). Write the migration by default so existing data keeps
+  working, and delete the old storage path. Running a migration against live or production data
+  still requires sign-off per Stage 1.
+- **Incompatible data model (skip migration, delete old code):** The request explicitly or
+  implicitly changes the data model or removes old behavior, so keeping legacy entries working
+  would require adapters, emulators, shims, or duplicate legacy code paths. Do not build adapters
+  or shims by default, and delete the old code from the codebase. If compatibility requires
+  keeping the old code around, it is too complex to be a basic migration: skip the migration and
+  let legacy entries stop working.
+- **Bare minimum for unmigrated legacy data:**
+  - **Safe degradation:** loading or encountering legacy data must not crash or throw unhandled
+    errors. Affected or removed features may be disabled or unavailable.
+  - **Non-destructive:** opening old data in the updated app must never overwrite, truncate, or
+    destroy unmigrated legacy data, so the user can choose to build an explicit adapter later.
+
+Note any intentionally unmigrated legacy formats in the handoff report.
 
 # Readiness gate
 

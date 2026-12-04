@@ -9,12 +9,21 @@ runs each round; this file is the loop around it.
    `../../runtime-verification/SKILL.md`, cleaned it up in `full-stop` Stage 6, and are confident
    you would open the PR as-is right now without a council. If anything is still untested or
    unfinished, finish and verify it before spawning round 1.
-2. Write the rubric: what a good version of this change looks like in this repository, from what
-   you have learned about its conventions, its users and the request, how cleanly it preserves
-   codebase coherence (fitting one model rather than introducing competing patterns, partial
-   migrations, or local workarounds), and whether a lint rule could catch any of its mistakes
-   mechanically. Describe the quality criteria and what counts as a defect; leave the 1–10 score
-   anchors to `council`. Keep the same rubric for every round.
+2. Write the rubric as the list of categories to rate this change on, drawn from the request,
+   the repository's conventions, how cleanly the change preserves codebase coherence (fitting one
+   model rather than introducing competing patterns, partial migrations, or local workarounds),
+   and whether a lint rule could catch recurring mistakes mechanically. Leave out numeric score
+   anchors and blocking-defect thresholds; reviewers give one 1–10 rating per category with no
+   overall score, and you compute each seat's score as the mean of its category ratings. When the
+   change alters or removes existing behavior or data models, state `full-stop`'s legacy
+   compatibility policy in the brief's fixed constraints so reviewers do not penalize deleting old
+   code paths or skipping adapters on incompatible data models.
+   - Every seat in a round receives the same rubric (and the same rubric applies to compared
+     products).
+   - Keep the rubric unchanged across rounds unless a major refactor or redesign eliminates a
+     category or replaces an architectural boundary. Never edit the rubric to soften criteria,
+     drop a user requirement, or remove a category that scored poorly. Record every rubric edit
+     and the refactor that caused it in the round's trajectory check and in the final handoff.
 3. Take the settings from the request: the target score (9 if none was given), the round cap (5,
    or the count given, or none for "unlimited"), and the comparisons.
 
@@ -23,25 +32,48 @@ runs each round; this file is the loop around it.
 1. Run one review round with the `council` skill, passing the rubric, the things to compare
    with, and the target's number of decimal places (one for 9 or 9.5, two for 9.75). The target
    itself stays out of the brief. If runtime errors leave fewer than two seats with answers or a
-   seat omits a requested score, treat the round as **incomplete** and stop to report the
-   unavailable seats or missing scores to the user rather than treating missing evidence as a
-   design failure.
-2. **Passed** when every seat scores at or above the target, every bug found that held up
-   is fixed, and, with a comparison, every seat scores ours above each thing compared. Go
-   back to `full-stop` Stage 8.
-3. Otherwise read each seat's review for what kept its score down. The goal is a clean, coherent,
-   mergeable PR with solid long-term architecture and no compromises on the work the user
-   requested. A favorable or uncritical review from one seat does not validate the current
+   seat omits a category rating, treat the round as **incomplete** and stop to report the
+   unavailable seats or missing ratings to the user rather than treating missing evidence as a
+   design failure. Never continue on a single seat or apply its findings to "make progress" while
+   waiting on quota or retries; acting on one model alone warps the diff toward that seat's
+   priorities and triggers tunnel vision before another model can counterbalance it.
+2. **Passed** when every seat's mean score across categories is at or above the target, every bug
+   found that held up is fixed, and, with a comparison, every seat's mean for ours is above its
+   mean for each thing compared. Go back to `full-stop` Stage 8.
+3. Otherwise read each seat's review for its defects and its architectural read (shared root
+   causes, components with large bug surface area, and suggested refactors). The goal is a clean,
+   coherent, mergeable PR with solid long-term architecture and no compromises on the work the
+   user requested. A favorable or uncritical review from one seat does not validate the current
    architecture or cancel out substantiated criticism from another. If even one seat flags serious
    defects or architectural flaws that hold up, step back and reassess the design on its merits
    rather than treating the lenient seat as validation.
-   - **Fix structurally.** When reviewers report bugs or technical problems, especially major
-     blockers, identify the root cause and adjacent bugs, determine why they exist, and step back
-     to consider the big picture. Where possible, refactor the code so the entire class of issue
-     becomes structurally impossible instead of patching individual cases, and unify competing
-     patterns or partial transitions the change introduced. If findings expose many edge cases or
-     bugs coming from the same component, treat that as signal that the component is architected
-     wrong and refactor as much of it as needed for a better architecture.
+   - **Check trajectory and size the move before editing.** Write a short trajectory note in
+     thread output listing each seat's mean score (and weakest categories) across rounds so far,
+     the change from the previous round, the gap from the lowest seat to the target, and the
+     rounds left in the budget. Do not assume closing a short list of findings will jump the score
+     to the target: expect normal fixes to add at most **1 point** per round, with larger leaps
+     coming only from a cleaner architecture. Match the scope of your changes to the gap and
+     trajectory:
+     - Small gap (around 1 point or less, near the target): targeted fixes and polish without
+       churning sound structure.
+     - Medium gap (roughly 1 to 2 points): fix shared root causes and refactor leaky components
+       rather than patching individual symptoms.
+     - Large gap (more than 2 points), or a trajectory that will not converge before the round
+       budget runs out: stop relying on incremental patches and reevaluate your approach now. Make
+       a sweeping structural move, pursue a cleaner underlying model, even an unconventional one,
+       that collapses complexity and bug surface area (without inventing speculative
+       abstractions), or take the problem back to a design round.
+     State the planned move (incremental fix, structural refactor, redesign, or escalate) and any
+     rubric category retired or replaced by a refactor before editing.
+   - **Fix structurally.** When reviewers report bugs or technical problems, weigh their
+     architectural diagnosis and suggested refactors alongside the defects. Suggested refactors
+     are recommendations to evaluate on their merits, not mandatory orders. Identify shared root
+     causes and adjacent bugs, determine why they exist, and step back to consider the big
+     picture. Where possible, refactor the code so the entire class of issue becomes structurally
+     impossible instead of patching individual cases, and unify competing patterns or partial
+     transitions the change introduced. If findings expose many edge cases or bugs coming from the
+     same component, treat that as signal that the component is architected wrong and refactor as
+     much of it as needed for a better architecture.
    - **Push back on feature-level scope creep.** Editing and refactoring code within the requested
      feature, and related existing code needed to reach a clean architecture for it, is in bounds.
      Adding new features, modifying unrelated components, expanding beyond the user's original
@@ -96,6 +128,17 @@ before you hand the change back. Then choose:
   do not merge either competitor.
 - **Hand it back** when the stall is not about the approach (the request is unclear, the
   reviewers want something it never asked for, or what is left is a choice only the user can
-  make), or when a redesign has also failed to pass. Report the scores per round and each open
-  disagreement from both sides, and ask the user. `full-send` does not merge a change whose
-  council did not pass.
+  make), or when a redesign has also failed to pass. Present the current architecture and what was
+  built, render the score-trajectory chart below if two or more rounds ran, note any rubric
+  changes, summarize each remaining open disagreement from both sides (without a round-by-round
+  tally of resolved findings), and ask the user. `full-send` does not merge a change whose council
+  did not pass.
+
+## Handoff chart
+
+Whenever a council ran for two or more rounds (whether it passed or was handed back), include a
+score-over-time chart in the final handoff using `html_preview` followed by `html_render`. Plot
+each seat's mean score per round alongside the target line, and annotate turning points: major
+refactors, redesigns, and any round where the rubric changed. Let the chart carry the
+round-by-round trajectory visually; keep the written handoff focused on the final architecture and
+what was built rather than a tally of review rounds, scores, and per-round fixes.
