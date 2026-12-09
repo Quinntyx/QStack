@@ -120,7 +120,7 @@ member's choice.
    member is reading it.
 2. Wait for every member to finish unless failed seats already make a valid round impossible. If a
    seat fails with a transient runtime error (timeout, network error, 5xx, or proxy restart), retry
-   that seat once (waiting about a minute for **GPT 6.2 Sol** on `cliproxyapi`) before marking it
+   that seat once (waiting about a minute for **GPT 6.1 Sol** on `cliproxyapi`) before marking it
    failed. As soon as non-transient failures (such as quota, 429 cooldown, auth, or
    unavailable-model errors) or an exhausted retry leave fewer than two seats capable of
    answering, cancel every still-running seat immediately with `task_cancel`, then stop and report
@@ -156,7 +156,7 @@ Edit these in plain words. Each line is one seat.
 
 ## Review panel
 
-- **GPT 6.2 Sol** at xhigh.
+- **GPT 6.1 Sol** at xhigh.
 - **Claude Opus 5.5** at high.
 
 Claude Fable 5.2 and GPT 6.2 Astra do not sit on reviews. They cost too much for that work.
