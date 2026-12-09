@@ -29,7 +29,7 @@ The other models each have one job:
 | Job | Model |
 | --- | --- |
 | Builder: implements cleanly separable chunks from an explicit brief | DeepSeek V4.1 Flash (OpenCode Go on Pi, default) and Hy4 Flash Free (OpenCode provider, optional free builder for simpler chunks and quota fallback), max effort |
-| Review panel | GPT 6.2 Sol, Claude Opus 5.5 |
+| Review panel | GPT 6.1 Sol, Claude Opus 5.5 |
 | Design panel | Claude Fable 5.2, GPT 6.2 Astra |
 
 Fable and Astra sit only on design questions; they cost too much to run on every review. The

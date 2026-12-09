@@ -62,7 +62,7 @@ Edit these in plain words.
 
 # When a model is not listed
 
-**GPT 6.2 Sol** on Pi (`cliproxyapi`) can disappear or time out briefly during proxy restarts.
+**GPT 6.1 Sol** on Pi (`cliproxyapi`) can disappear or time out briefly during proxy restarts.
 Wait about a minute and re-check `orchestrator_capabilities` once or twice before treating it as
 unavailable.
 
