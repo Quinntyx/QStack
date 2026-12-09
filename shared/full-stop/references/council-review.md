@@ -20,10 +20,11 @@ runs each round; this file is the loop around it.
    code paths or skipping adapters on incompatible data models.
    - Every seat in a round receives the same rubric (and the same rubric applies to compared
      products).
-   - Keep the rubric unchanged across rounds unless a major refactor or redesign eliminates a
-     category or replaces an architectural boundary. Never edit the rubric to soften criteria,
-     drop a user requirement, or remove a category that scored poorly. Record every rubric edit
-     and the refactor that caused it in the round's trajectory check and in the final handoff.
+   - Follow `../../council/SKILL.md`'s rubric-stability rule across rounds: keep the rubric
+     unchanged unless a major refactor or redesign eliminates a category or replaces an
+     architectural boundary (never to soften criteria, drop a user requirement, or remove a
+     low-scoring category), and record every rubric edit and the refactor that caused it in the
+     round's trajectory check and in the final handoff.
 3. Take the settings from the request: the target score (9 if none was given), the round cap (5,
    or the count given, or none for "unlimited"), and the comparisons.
 
