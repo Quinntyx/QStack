@@ -28,7 +28,7 @@ metadata:
 1. Pin down the capability, positive and negative triggers, inputs, outputs, effect boundaries,
    and acceptance criteria. Check existing context before asking questions.
 2. Load `harness-config` for the current harness's skill roots, loader rules, and ownership.
-   In QStack, follow `AGENTS.md` (`shared/`, `claude/`, `pi/`, `antigravity/`). Edit managed
+   In QStack, follow `AGENTS.md` for the shared and harness folders. Edit managed
    config at its owning source, and vendored skills in their upstream repository.
 3. Inspect adjacent skills so you do not duplicate policy or create overlapping triggers. Read
    `references/authoring-patterns.md` when a structural, routing, or dependency choice is unclear.
