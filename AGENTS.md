@@ -1,6 +1,6 @@
 # QStack
 
-Personal agent skills, installed into Claude Code and Pi as symlinks and into Antigravity as copies.
+Personal agent skills. Claude Code, Pi and Codex use symlinks. Antigravity uses copies.
 Read `README.md` for the layout. Author skills with the `create-skill` skill.
 
 ## Rules
@@ -8,7 +8,7 @@ Read `README.md` for the layout. Author skills with the `create-skill` skill.
 - Edit skills here, never through an installed link, copy, chezmoi, or a plugin cache.
 - `shared/` stays harness-neutral: no native tool names, slash commands or profile paths. When a
   shared skill needs harness behavior, name a `harness-*` skill and put one skill of that name in
-  `claude/`, `pi/` and `antigravity/`. Prefer extending an existing `harness-*` skill to adding a
+  `claude/`, `pi/`, `antigravity/` and `codex/`. Prefer extending a `harness-*` skill to adding a
   new name; every advertised skill costs context in every session.
 - Shared skills reference each other with sibling-relative paths (`../git/SKILL.md`). They
   reference harness skills by name only, because the relative path differs per harness.

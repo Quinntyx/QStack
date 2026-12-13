@@ -45,6 +45,7 @@ class RepoCheck(unittest.TestCase):
         shutil.copy(QSTACK, root / "bin" / "qstack")
         for folder, name, text in [("shared", "alpha", body), ("shared", "beta", "Leaf."),
                                    ("claude", "harness-x", "Claude."), ("pi", pi_name, "Pi."),
+                                   ("codex", "harness-x", "Codex."),
                                    ("antigravity", "harness-x", "Antigravity.")]:
             (root / folder / name).mkdir(parents=True)
             (root / folder / name / "SKILL.md").write_text(SKILL.format(name=name, body=text))
@@ -166,9 +167,10 @@ class MultipleHarnesses(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.home = Path(self.tmp.name)
         self.env = {k: v for k, v in os.environ.items()
-                    if k not in ("CLAUDE_CONFIG_DIR", "PI_CODING_AGENT_DIR")}
+                    if k not in ("CLAUDE_CONFIG_DIR", "PI_CODING_AGENT_DIR", "CODEX_HOME")}
         self.env.update(HOME=str(self.home), XDG_DATA_HOME=str(self.home / ".local/share"))
         self.skills = {"claude": self.home / ".claude/skills",
+                       "codex": self.home / ".codex/skills",
                        "pi": self.home / ".pi/agent/skills",
                        "antigravity": self.home / ".gemini/config/skills"}
 
@@ -192,11 +194,11 @@ class MultipleHarnesses(unittest.TestCase):
         self.assert_installed(self.skills)
         self.assertEqual((self.home / ".claude/rules/qstack.md").resolve(),
                          ROOT / "claude/APPEND_SYSTEM.md")
-        for prompt in (".pi/agent/APPEND_SYSTEM.md", ".gemini/GEMINI.md"):
+        for prompt in (".pi/agent/APPEND_SYSTEM.md", ".gemini/GEMINI.md", ".codex/AGENTS.md"):
             self.assertIn("estimate-time", (self.home / prompt).read_text())
 
     def test_explicit_multiple_harnesses_install_status_and_uninstall(self):
-        harnesses = ["claude", "pi", "antigravity"]
+        harnesses = ["claude", "pi", "antigravity", "codex"]
         installed = self.command("install", *harnesses)
         self.assertEqual(installed.returncode, 0, installed.stderr + installed.stdout)
         self.assert_installed(harnesses)
@@ -222,6 +224,34 @@ class MultipleHarnesses(unittest.TestCase):
         self.assertFalse((self.home / ".pi").exists())
         self.assertFalse((self.home / ".gemini/GEMINI.md").exists())
 
+    def test_codex_uses_active_home_and_preserves_instructions(self):
+        self.env["CODEX_HOME"] = "~/codex work"
+        home = self.home / "codex work"
+        home.mkdir()
+        prompt = home / "AGENTS.md"
+        prompt.write_text("My rules.\n")
+        for _ in range(2):
+            result = self.command("install", "codex")
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((home / "skills/harness-config").resolve(), ROOT / "codex/harness-config")
+        self.assertEqual(prompt.read_text().count("<!-- qstack:begin -->"), 1)
+        self.assertIn("deslop", prompt.read_text())
+        self.assertEqual(self.command("uninstall", "codex").returncode, 0)
+        self.assertEqual(prompt.read_text(), "My rules.\n")
+        self.assertFalse((self.home / ".codex").exists())
+
+    def test_codex_explicit_home_uses_active_override(self):
+        self.env["CODEX_HOME"] = "~/other"
+        home = self.home / "custom"
+        home.mkdir()
+        override = home / "AGENTS.override.md"
+        override.write_text("Local rules.\n")
+        result = self.command("install", "codex", "--home", str(home))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("estimate-time", override.read_text())
+        self.assertFalse((home / "AGENTS.md").exists())
+        self.assertFalse((self.home / "other").exists())
+
     def test_pi_uses_active_directory_before_discovering_profiles(self):
         profile = self.home / ".config/pi/profiles/other"
         profile.mkdir(parents=True)
@@ -245,7 +275,8 @@ class MultipleHarnesses(unittest.TestCase):
         result = self.command("install", "--no-system")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assert_installed(self.skills)
-        for prompt in (".claude/rules/qstack.md", ".pi/agent/APPEND_SYSTEM.md", ".gemini/GEMINI.md"):
+        for prompt in (".claude/rules/qstack.md", ".pi/agent/APPEND_SYSTEM.md",
+                       ".gemini/GEMINI.md", ".codex/AGENTS.md"):
             self.assertFalse((self.home / prompt).exists())
 
     def test_pi_discovers_existing_profiles_without_an_active_directory(self):
@@ -502,7 +533,7 @@ class Orphans(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
             env = {k: v for k, v in os.environ.items()
-                   if k not in ("CLAUDE_CONFIG_DIR", "PI_CODING_AGENT_DIR")}
+                   if k not in ("CLAUDE_CONFIG_DIR", "PI_CODING_AGENT_DIR", "CODEX_HOME")}
             env.update(HOME=str(home), XDG_DATA_HOME=str(home / ".local/share"))
             repo = home / "repo"
             (repo / "bin").mkdir(parents=True)
@@ -511,12 +542,14 @@ class Orphans(unittest.TestCase):
             for name in ("alpha", "stay"):
                 (repo / "shared" / name).mkdir(parents=True)
                 (repo / "shared" / name / "SKILL.md").write_text(SKILL.format(name=name, body="Body."))
-            for harness in ("claude", "pi", "antigravity"):
+            harnesses = ["claude", "pi", "antigravity", "codex"]
+            for harness in harnesses:
                 (repo / harness).mkdir()
                 (repo / harness / "APPEND_SYSTEM.md").write_text("Reminder.\n")
 
             self.assertEqual(run([qstack, "install"], env=env).returncode, 0)
-            targets = [home / ".claude/skills", home / ".pi/agent/skills", home / ".gemini/config/skills"]
+            targets = [home / ".claude/skills", home / ".pi/agent/skills",
+                       home / ".gemini/config/skills", home / ".codex/skills"]
             chain = home / "chain-stay"
             chain.symlink_to(repo / "shared/stay")
             for dest in targets:
@@ -526,12 +559,12 @@ class Orphans(unittest.TestCase):
                 (dest / "other-checkout/.qstack-source").write_text(f"{home}/other/shared/other-checkout\n")
             (targets[0] / "chained-stay").symlink_to(chain)
 
-            # Rename alpha -> beta so alpha becomes orphaned across all three harnesses.
+            # Rename alpha -> beta so alpha becomes orphaned across all harnesses.
             (repo / "shared/alpha").rename(repo / "shared/beta")
             (repo / "shared/beta/SKILL.md").write_text(SKILL.format(name="beta", body="Renamed."))
 
-            status = run([qstack, "status", "claude", "pi", "antigravity"], env=env)
-            self.assertEqual(status.stdout.count("orphaned     alpha"), 3)
+            status = run([qstack, "status", *harnesses], env=env)
+            self.assertEqual(status.stdout.count("orphaned     alpha"), len(targets))
             self.assertNotIn("keep-me", status.stdout)
             self.assertNotIn("other-checkout", status.stdout)
 
@@ -544,7 +577,7 @@ class Orphans(unittest.TestCase):
             # Full install trashes orphans and installs beta while keeping foreign entries.
             res = run([qstack, "install"], env=env)
             self.assertEqual(res.returncode, 0, res.stderr)
-            self.assertEqual(res.stdout.count("removed   alpha (orphaned)"), 3)
+            self.assertEqual(res.stdout.count("removed   alpha (orphaned)"), len(targets))
             for dest in targets:
                 self.assertFalse(os.path.lexists(dest / "alpha"))
                 self.assertTrue((dest / "beta/SKILL.md").is_file())
@@ -554,9 +587,9 @@ class Orphans(unittest.TestCase):
 
             # Full uninstall also cleans newly orphaned skills and honors --no-system.
             (repo / "shared/beta").rename(home / "deleted-beta")
-            rm = run([qstack, "uninstall", "claude", "pi", "antigravity", "--no-system"], env=env)
+            rm = run([qstack, "uninstall", *harnesses, "--no-system"], env=env)
             self.assertEqual(rm.returncode, 0, rm.stderr)
-            self.assertEqual(rm.stdout.count("removed   beta (orphaned)"), 3)
+            self.assertEqual(rm.stdout.count("removed   beta (orphaned)"), len(targets))
             self.assertTrue((home / ".claude/rules/qstack.md").is_symlink())
             for dest in targets:
                 self.assertFalse(os.path.lexists(dest / "beta"))

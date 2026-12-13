@@ -1,6 +1,6 @@
 # QStack
 
-My agent skills, for Claude Code, Pi and Antigravity, including sessions inside
+My agent skills, for Claude Code, Pi, Antigravity and Codex, including sessions inside
 [T3 Code](https://github.com/pingdotgg/t3code).
 
 I built this after reading Poteto's [pstack](https://github.com/cursor/plugins/tree/main/pstack)
@@ -39,7 +39,7 @@ Panels section of [`shared/council/SKILL.md`](shared/council/SKILL.md).
 
 ## Skills
 
-Everything in `shared/` installs into all three harnesses (runtime prerequisites vary by skill;
+Everything in `shared/` installs into every harness (runtime prerequisites vary by skill;
 see the T3 Code and Context.dev notes below).
 
 | Skill | Use |
@@ -59,15 +59,15 @@ see the T3 Code and Context.dev notes below).
 | `stack-philosophy` | Not a procedure. The philosophy behind QStack, in the same voice as this README: how I work across parallel threads at the architecture level, codebase coherence and decoherence vs. YAGNI, model delegation, when to stop, and how to resolve doubt. Agents read it whenever they are unsure what to do. |
 | `reflect` | Turn lessons from the current conversation into proposed skill edits. Adapted from pstack. |
 
-`claude/`, `pi/` and `antigravity/` each hold three `harness-*` skills (`harness-config`,
+`claude/`, `pi/`, `antigravity/` and `codex/` each hold three `harness-*` skills (`harness-config`,
 `harness-delegation`, `harness-verification`) that explain how the current harness does what the
 shared skills ask for:
 where its settings live, how it launches child agents, how it checks a running change. Shared
 skills name these by name and never mention a harness-specific tool.
 
 Cross-provider delegation, worktree isolation, and councils go through T3 Code's `delegate_task`
-MCP tool, so skills that rely on them expect a T3 Code session (Claude Code can also use its
-native foreground `Agent` for same-provider Claude models without extra settings). In T3, use the
+MCP tool, so skills that rely on them expect a T3 Code session. Claude Code and Codex can also
+run foreground agents on their own provider with inherited settings. In T3, use the
 provider configured for the model. Standalone harnesses can load the skills, but T3-managed
 delegation and thread tools require a T3 session.
 
@@ -85,15 +85,17 @@ bottom of [`shared/git/SKILL.md`](shared/git/SKILL.md). Replace it with yours be
 
 ## Install
 
-`bin/qstack` links each skill into Claude Code and Pi as a symlink, so edits in this repository
-take effect right away. Antigravity gets copies instead; see below. It needs Python 3.
+`bin/qstack` symlinks each skill into Claude Code, Pi and Codex, so edits in this repository
+reach those installations without another install. Antigravity gets copies instead; see below. It needs Python 3.
 
 ```sh
 git clone https://github.com/Quinntyx/QStack.git
 cd QStack
 
-bin/qstack install                           # all three harnesses
-bin/qstack install claude pi antigravity      # the same, explicitly
+bin/qstack install                             # all harnesses
+bin/qstack install claude pi antigravity codex # the same, explicitly
+bin/qstack install codex                       # $CODEX_HOME or ~/.codex
+bin/qstack install codex --home ~/.codex-work  # a separate Codex home
 bin/qstack install claude antigravity         # just these two
 bin/qstack install claude                    # ~/.claude, or $CLAUDE_CONFIG_DIR if set
 bin/qstack install claude --home ~/.claude-work   # another Claude Code config directory
@@ -116,10 +118,10 @@ Pi needs no explicit target: it uses `--profile NAME`, then `--home DIR`, then
 target in a multi-harness command. `--home` and `--dir` require exactly one harness so different
 harnesses cannot overwrite each other's bindings in a shared destination.
 
-`status` and `uninstall` take the same target options for all three harnesses:
+`status` and `uninstall` take the same target options for every harness:
 
 ```sh
-bin/qstack status claude pi antigravity
+bin/qstack status claude pi antigravity codex
 bin/qstack status claude --home ~/.claude-work
 bin/qstack status pi --profile NAME
 bin/qstack status antigravity
@@ -138,6 +140,13 @@ way). Full `install` and `uninstall` (without `--only`) remove orphaned QStack s
 `trash-put` while leaving non-QStack entries untouched. `uninstall` also uses `trash-put` to remove
 installed links and copies, and `install` uses it to replace outdated Antigravity copies, so both
 need [trash-cli](https://github.com/andreafrancia/trash-cli).
+
+### Codex installations
+
+`bin/qstack install codex` links skills under `skills/` in the Codex home. It uses `--home`, then
+`$CODEX_HOME`, then `~/.codex`. In T3 Code, pass the provider's **CODEX_HOME path** as `--home`
+if it differs from your shell's. Start a fresh session to load the instructions and check the
+skill list. The installer leaves the model, login and provider settings alone.
 
 ### Antigravity installations
 
@@ -175,6 +184,8 @@ folder has an `APPEND_SYSTEM.md` with both reminders, and `install` adds it:
 
 - **Claude Code:** as the link `rules/qstack.md` in the config directory. Claude Code loads every
   file in `rules/` at the start of a session.
+- **Codex:** as a marked block in the Codex home's `AGENTS.md`. If `AGENTS.override.md` contains
+  instructions, Codex reads that file instead, so QStack puts the block there.
 - **Pi:** as a block between `<!-- qstack:begin -->` and `<!-- qstack:end -->` in the profile's
   `APPEND_SYSTEM.md`. The rest of the file is left as it is, and a later `install` updates the
   block in place.

@@ -7,7 +7,7 @@ Usage:
   qstack status    HARNESS [HARNESS ...] [same target options]
   qstack uninstall HARNESS [HARNESS ...] [same target options] [--only a,b] [--no-system] [--dry-run]
 
-HARNESS is claude, pi or antigravity. install with no names selects all three.
+HARNESS is claude, pi, antigravity or codex. install with no names selects all harnesses.
 --home DIR or --dir DIR selects a custom target for exactly one harness.
 --profile NAME selects Pi's profile, including in a multi-harness command.
 
@@ -22,11 +22,13 @@ Where it installs:
           under ~/.config/pi/profiles/, else ~/.pi/agent. Skills go in skills/.
   antigravity HOME/config/skills, where HOME is --home, else ~/.gemini.
               System installs and T3 Code's managed runtime use these same global skills.
+  codex   HOME/skills, where HOME is --home, else $CODEX_HOME, else ~/.codex.
   --dir   any skills directory, for any harness. Skills only.
 
 install also adds the harness's APPEND_SYSTEM.md to the system prompt, unless --no-system or
 --dir is given: for claude as the link HOME/rules/qstack.md, for pi as a marked block inside
-the profile's APPEND_SYSTEM.md, for antigravity as a marked block inside HOME/GEMINI.md.
+the profile's APPEND_SYSTEM.md, for antigravity inside HOME/GEMINI.md and for codex inside
+HOME/AGENTS.md (or a nonempty HOME/AGENTS.override.md).
 Text outside the markers is never touched.
 
 install never replaces or removes anything that is not already a link or copy made by QStack.
@@ -42,7 +44,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HARNESSES = ("claude", "pi", "antigravity")
+HARNESSES = ("claude", "pi", "antigravity", "codex")
 SKILL_FOLDERS = ("shared", *HARNESSES)
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 LINK_RE = re.compile(r"`((?:\.\./)*[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+\.(?:md|yaml|py))`")
@@ -152,6 +154,8 @@ def harness_home(args):
     if args.harness == "claude":
         home = args.home or os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude"
         return Path(home).expanduser()
+    if args.harness == "codex":
+        return Path(args.home or os.environ.get("CODEX_HOME") or "~/.codex").expanduser()
     if args.harness == "antigravity":
         # T3's private GEMINI_HOME links skills from the real ~/.gemini, not its runtime download.
         return Path(args.home or "~/.gemini").expanduser()
@@ -175,6 +179,9 @@ def system_target(args):
         return None
     if args.harness == "claude":
         return home / "rules" / "qstack.md"
+    if args.harness == "codex":
+        override = home / "AGENTS.override.md"
+        return override if override.is_file() and override.read_text().strip() else home / "AGENTS.md"
     return home / ("GEMINI.md" if args.harness == "antigravity" else "APPEND_SYSTEM.md")
 
 
@@ -449,11 +456,12 @@ def main():
     for cmd in ("install", "status", "uninstall"):
         p = sub.add_parser(cmd)
         p.add_argument("harness", metavar="HARNESS", nargs="*" if cmd == "install" else "+",
-                       help="claude, pi or antigravity; install defaults to all three")
+                       help=f"{', '.join(HARNESSES)}; install defaults to all")
         p.add_argument("--dir", help="a skills directory; skills only")
         p.add_argument("--home", help="claude: its config directory (default "
                                       "$CLAUDE_CONFIG_DIR or ~/.claude); pi: its agent directory; "
-                                      "antigravity: its Gemini directory (default ~/.gemini). "
+                                      "antigravity: its Gemini directory (default ~/.gemini); "
+                                      "codex: its config directory (default $CODEX_HOME or ~/.codex). "
                                       "Requires exactly one harness")
         p.add_argument("--profile", help="pi: the profile name (otherwise auto-detected)")
         p.add_argument("--only", help="comma-separated skill names")
