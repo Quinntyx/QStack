@@ -38,9 +38,11 @@ runs each round; this file is the loop around it.
    design failure. Never continue on a single seat or apply its findings to "make progress" while
    waiting on quota or retries; acting on one model alone warps the diff toward that seat's
    priorities and triggers tunnel vision before another model can counterbalance it.
-2. **Passed** when every seat's mean score across categories is at or above the target, every bug
-   found that held up is fixed, and, with a comparison, every seat's mean for ours is above its
-   mean for each thing compared. Go back to `full-stop` Stage 8.
+2. **Passed** when every seat's mean score across categories is at or above the target, every
+   material bug that held up is fixed (leaving aside only documented design tradeoffs where the
+   cure would cost more complexity and failure surface than the risk warrants), and, with a
+   comparison, every seat's mean for ours is above its mean for each thing compared. Go back to
+   `full-stop` Stage 8.
 3. Otherwise read each seat's review for its defects and its architectural read (shared root
    causes, components with large bug surface area, and suggested refactors). The goal is a clean,
    coherent, mergeable PR with solid long-term architecture and no compromises on the work the
@@ -66,25 +68,29 @@ runs each round; this file is the loop around it.
        abstractions), or take the problem back to a design round.
      State the planned move (incremental fix, structural refactor, redesign, or escalate) and any
      rubric category retired or replaced by a refactor before editing.
-   - **Fix structurally.** When reviewers report bugs or technical problems, weigh their
-     architectural diagnosis and suggested refactors alongside the defects. Suggested refactors
-     are recommendations to evaluate on their merits, not mandatory orders. Identify shared root
-     causes and adjacent bugs, determine why they exist, and step back to consider the big
-     picture. Where possible, refactor the code so the entire class of issue becomes structurally
-     impossible instead of patching individual cases, and unify competing patterns or partial
-     transitions the change introduced. If findings expose many edge cases or bugs coming from the
-     same component, treat that as signal that the component is architected wrong and refactor as
-     much of it as needed for a better architecture.
-   - **Push back on feature-level scope creep.** Editing and refactoring code within the requested
-     feature, and related existing code needed to reach a clean architecture for it, is in bounds.
-     Adding new features, modifying unrelated components, expanding beyond the user's original
-     request, or fixing pre-existing bugs in adjacent components unrelated to this change is
-     strictly disallowed. Where you disagree with a finding, or where a reviewer asks for
-     unrequested features, configuration, or speculative abstractions, decline it in a line. Carry
-     declined items into the next round's brief only for out-of-scope requests and explicit design
-     tradeoffs, not to wave away verified bugs or shut down architectural critique. When you find a
-     real bug or potential improvement outside the PR's scope, leave it out of the PR and list it
-     in the final response to the user so they can choose whether to address it later.
+   - **Fix structurally by simplifying.** When reviewers report bugs or technical problems, weigh
+     their architectural diagnosis and suggested refactors alongside the defects. Suggested
+     refactors are recommendations to evaluate on their merits, not mandatory orders. Identify
+     shared root causes and adjacent bugs, determine why they exist, and step back to consider the
+     big picture. Eliminate the condition that makes a bug class possible by removing unnecessary
+     states, duplicate stores, independent owners, competing models, or partial transitions rather
+     than wrapping the same complexity in extra locks, fences, ledgers, or defensive layers. Every
+     mechanism added to guard one edge case brings its own failure surface; when repeated findings
+     come from the same component or from hardening added in earlier rounds, simplify the boundary
+     or delete that machinery instead of layering more guards on top.
+   - **Push back on scope creep and disproportionate hardening.** Editing and refactoring code
+     within the requested feature, and related existing code needed to reach a clean architecture
+     for it, is in bounds. Adding new features, modifying unrelated components, expanding beyond
+     the user's original request, or fixing pre-existing bugs in adjacent components unrelated to
+     this change is strictly disallowed. Where you disagree with a finding, where a reviewer asks
+     for unrequested features, configuration, or speculative abstractions, or where a technically
+     real edge case carries too little practical risk to justify the complexity and failure surface
+     of fixing it (including over-defensive handling for one-time migrations), decline it in a line.
+     Carry declined items into the next round's brief for out-of-scope requests and explicit design
+     tradeoffs (including accepted low-impact edge cases with the reason), never to wave away
+     material defects or shut down architectural critique. When you find a real bug or potential
+     improvement outside the PR's scope, leave it out of the PR and list it in the final response
+     to the user so they can choose whether to address it later.
 4. When a reviewer proposes a lint rule, add it only when the repository's existing linter or test
    framework can enforce an in-scope invariant cleanly and distinguish the violating case from a
    valid neighbor without brittle custom config. A reviewer suggestion alone is not a reason to
@@ -102,10 +108,11 @@ runs each round; this file is the loop around it.
 ## When it will not pass
 
 Stop when you reach the round cap, or sooner when rounds have stopped moving the scores and you
-are only trading one finding for another. Running out of rounds is not a pass. Stopping and
-asking the user is expensive, so first work out why the rounds stalled: if the findings that
-will not close come from the approach itself, a different approach is usually worth trying
-before you hand the change back. Then choose:
+are only trading one finding for another. Running out of rounds is not a pass. If the user later
+grants more rounds after a stop, treat that grant as a new explicit cap ("another round" means one
+round, not `unlimited`). Stopping and asking the user is expensive, so first work out why the
+rounds stalled: if the findings that will not close come from the approach itself, a different
+approach is usually worth trying before you hand the change back. Then choose:
 
 - **Redesign.** Take the findings that would not close back to a design round, as `full-stop`
   Stage 2 does, adding the approach you tried and what kept going wrong with it. Rebuild from

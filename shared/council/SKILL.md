@@ -57,7 +57,8 @@ pay for their judgment, not for them to rediscover the repository.
 
 **Review round: as little as possible.** The repository path, the base revision, the one diff
 command, the user's request, the rubric (the list of categories being rated), and any fixed
-constraints or previously declined out-of-scope requests with a line of why for each.
+constraints or previously declined out-of-scope requests and explicit design tradeoffs with a line
+of why for each.
 
 - **User request:** For a single prompt or short thread, quote the user's message(s) verbatim
   rather than paraphrasing. After a longer design discussion before building, include the
@@ -76,14 +77,18 @@ assumptions inherit them.
 
 Ask reviewers for both concrete defects and an architectural read of the change: whether the issues
 they found share root causes or point to a broader design mismatch, whether any component carries a
-large bug surface area that should be closed or simplified, and any suggested refactors within the
+large bug surface area that should be simplified or removed, and any suggested refactors within the
 request's scope that could eliminate whole classes of bugs. Frame refactors as suggestions for the
-parent to weigh rather than mandatory changes.
+parent to weigh rather than mandatory changes. Tell reviewers to judge the change as software that
+will be used and maintained: simplicity, minimal state, and proportionality to real-world risk
+(including for one-time migrations) count toward quality, while extra defensive machinery for
+impractical edge cases lowers it.
 
 When the caller needs scores, pass the rated categories and ask reviewers to rate each category
-from 1 to 10 to the caller's number of decimal places (at least one), with no overall score.
+from 1 to 10 to the caller's number of decimal places (at least one), with no overall score,
+matching each rating to the practical significance of the shortcomings they actually found.
 Reviewers left to choose a precision answer in whole numbers, so a target of 9.5 is then out of
-reach. State only the categories and precision, never the target and never numeric score anchors.
+reach. Leave the target and numeric score anchors out of the brief.
 
 Across follow-up review rounds on the same change, keep the rubric unchanged unless a major
 refactor or redesign removes a category or replaces an architectural boundary. Never edit the
