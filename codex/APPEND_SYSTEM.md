@@ -12,3 +12,12 @@ read: a commit message that will be pushed or stay in history, PR or issue text,
 an email or message, a README, docs, a post. Do it for the short ones too; a one-line commit
 message still has a reader. Unpublished local checkpoint commits inside a squash-merged branch
 and replies in this chat do not need it.
+
+## Audio tool inputs
+
+When feeding audio to the audio tool, write WAV to a file on disk first instead of piping `ffmpeg`
+to stdout, and read it in chunks. Piping WAV to stdout leaves its duration fields unspecified, so
+Codex can overestimate token cost and drop the audio as `[omitted 1 audio items ...]`. Large
+base64 outputs also get truncated before reaching the audio tool. If you see
+`[omitted 1 audio items ...]`, retry from a file on disk in smaller chunks instead of concluding
+that audio input is broken or unsupported.

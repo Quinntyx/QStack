@@ -185,7 +185,10 @@ folder has an `APPEND_SYSTEM.md` with both reminders, and `install` adds it:
 - **Claude Code:** as the link `rules/qstack.md` in the config directory. Claude Code loads every
   file in `rules/` at the start of a session.
 - **Codex:** as a marked block in the Codex home's `AGENTS.md`. If `AGENTS.override.md` contains
-  instructions, Codex reads that file instead, so QStack puts the block there.
+  instructions, Codex reads that file instead, so QStack puts the block there. Codex's block also
+  warns that piping WAV from `ffmpeg` to stdout leaves duration fields unspecified (making Codex
+  drop the audio as `[omitted 1 audio items ...]`) and that large base64 outputs get truncated, so
+  it should write WAV to disk and read it in chunks.
 - **Pi:** as a block between `<!-- qstack:begin -->` and `<!-- qstack:end -->` in the profile's
   `APPEND_SYSTEM.md`. The rest of the file is left as it is, and a later `install` updates the
   block in place.
